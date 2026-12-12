@@ -306,6 +306,33 @@ const wallpapers = order.flatMap((id) => SATURATIONS.map((sat) => ({
 // Kitty etkin seti kullanır (kitty SIGUSR1 ile yeniden okur). Zed dosyasında etkin paletin koyu ve açık
 // hali birlikte durur; Zed hangisini kullanacağını sistemin koyu/açık tercihinden seçer.
 const hex6 = (set, key) => set[key].slice(0, 7);
+
+// Uçbirimin "normal" renkleri (1–6) orta ton olmalı: istem temaları bu renkleri şerit zemini yapıp üstüne
+// beyaz yazar, aynı renkler koyu zeminde yazı rengi olarak da kullanılır. Paletin pastel tonu ikisine de
+// yetmez; aynı renk özü korunup parlaklık hedefe çekilir. Pasteller "parlak" renklerde (9–14) kalır.
+// Hedef bağıl parlaklık 0,2: beyazla ve koyu zeminle yaklaşık 4:1. Sarı geleneksel olarak daha açıktır.
+const relLum = ([r, g, b]) => {
+  const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+const hslToRgb = (h, sat, l) => {
+  const k = (n) => (n + h / 30) % 12, a2 = sat * Math.min(l, 1 - l);
+  return [0, 8, 4].map((n) => Math.round(255 * (l - a2 * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))));
+};
+const deepen = (hex, target) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  const sat = Math.min(0.62, Math.max(0.45, d ? d / (1 - Math.abs(max + min - 1)) : 0));
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (relLum(hslToRgb(h, sat, mid)) < target) lo = mid; else hi = mid; }
+  return '#' + hslToRgb(h, sat, (lo + hi) / 2).map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+};
+const ANSI_TARGET = { red: 0.2, green: 0.2, yellow: 0.5, blue: 0.2, magenta: 0.12, cyan: 0.2 };
+const ansiNormal = (set, n) => (ANSI_TARGET[n] ? deepen(hex6(set, 'ansi.' + n), ANSI_TARGET[n]) : hex6(set, 'ansi.' + n));
+
 const withAlpha = (set, key, aa) => set[key].slice(0, 7) + aa;
 const kitty = [
   '# OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.json, üretici: node tokens/build.mjs',
@@ -327,7 +354,7 @@ const kitty = [
   `mark1_foreground ${hex6(C, 'text.onAccent')}`,
   `mark1_background ${hex6(C, 'accent.secondary')}`,
   ...['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'].flatMap((n, i) => [
-    `color${i} ${hex6(C, 'ansi.' + n)}`,
+    `color${i} ${ansiNormal(C, n)}`,
     `color${i + 8} ${hex6(C, 'ansi.bright' + n[0].toUpperCase() + n.slice(1))}`,
   ]),
   '',
@@ -338,7 +365,7 @@ const zedStyle = (S) => {
   const status = (name, k) => ({ [name]: c(k), [`${name}.background`]: a(k, '26'), [`${name}.border`]: a(k, '66') });
   const ansi = {};
   for (const n of ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']) {
-    ansi[`terminal.ansi.${n}`] = c('ansi.' + n);
+    ansi[`terminal.ansi.${n}`] = ansiNormal(S, n);
     ansi[`terminal.ansi.bright_${n}`] = c('ansi.bright' + n[0].toUpperCase() + n.slice(1));
     ansi[`terminal.ansi.dim_${n}`] = a('ansi.' + n, 'b3');
   }
