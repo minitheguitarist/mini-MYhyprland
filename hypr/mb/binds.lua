@@ -72,7 +72,8 @@ hl.bind(key("I"), soon("Ayarlar"), { description = "Ayarlar" })
 hl.bind(key("G"), soon("Oyun modu"), { description = "Oyun modu" })
 hl.bind(key("SHIFT + G"), soon("Performans göstergesi"), { description = "Performans göstergesi" })
 hl.bind(key("SHIFT + B"), soon("Bar konumu"), { description = "Barı üst / sol taşı" })
-hl.bind(key("SHIFT + E"), soon("Güç menüsü"), { description = "Güç menüsü" })
+-- Güç menüsü kabukla gelene kadar: oturumu kapatır (giriş ekranına döner).
+hl.bind(key("SHIFT + E"), hl.dsp.exec_cmd("uwsm stop || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Oturumu kapat" })
 hl.bind(key("ALT + D"), soon("Monitör profili"), { description = "Monitör profili menüsü" })
 hl.bind(key("slash"), soon("Kısayol yardımı"), { description = "Kısayol yardımı" })
 -- Super'e tek basıp bırakma: Spotlight
