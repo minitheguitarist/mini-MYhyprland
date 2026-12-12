@@ -1,6 +1,6 @@
 # 06 — İskelet (Aşama 4.1)
 
-Durum (2026-12-12): depo tarafı yazıldı ve **pencere içinde çalışan bir deneme oturumunda** sınandı. Gerçek oturuma henüz bağlanmadı; `~/.config` altında hiçbir şey değişmedi.
+Durum (2026-12-12): depo tarafı yazıldı ve **pencere içinde çalışan bir deneme oturumunda** sınandı. Ardından gerçek oturuma bağlandı (§5). Kabuğun devamı: [07-kabuk.md](07-kabuk.md).
 
 ## 1. Ne var
 
@@ -54,9 +54,9 @@ Bunlar yalnız gerçek oturumda görülebilir:
 - Kitty kendi temasını kullanıyor; uygulama temaları 4.6'da.
 - `dolphin` kurulu değil; Super+E o kurulana kadar bir şey açmaz.
 
-## 5. Gerçek oturuma bağlama (izin bekliyor)
+## 5. Gerçek oturuma bağlama (yapıldı, 2026-12-12)
 
-Yapılacaklar, tamamı kullanıcı dizininde, root ve paket kurulumu olmadan:
+Kullanıcı izniyle yapıldı; tamamı kullanıcı dizininde, root ve paket kurulumu olmadan. Yedek: `~/.local/state/morningbliss/yedek/`. Geri alma: `tools/geri-al.sh`.
 
 1. `~/.config/hypr` (içinde eski kurulumdan kalan tek dosya `hyprland.lua` var) zaman damgalı bir yedek dizinine **taşınır**.
 2. `~/.config/hypr` → depodaki `hypr/` dizinine sembolik bağ.

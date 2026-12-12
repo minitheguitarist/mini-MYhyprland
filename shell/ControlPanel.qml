@@ -29,9 +29,10 @@ Overlay {
     Rectangle {
         id: sheet
         width: Tokens.base("size.panel.width", 392)
-        height: Math.min(parent.height - y - 12, col.implicitHeight + 32)
+        readonly property real topOffset: Tokens.base("bar.thickness", 34) + Tokens.base("bar.offset", 6) + 8
+        height: Math.min(parent.height - topOffset - 12, col.implicitHeight + 32)
         x: Store.s.barPosition === "left" ? Tokens.base("bar.thickness", 34) + 16 : parent.width - width - Tokens.base("gap.outer", 10)
-        y: Store.s.barPosition === "left" ? parent.height - height - 12 : Tokens.base("bar.thickness", 34) + Tokens.base("bar.offset", 6) + 8
+        y: Store.s.barPosition === "left" ? parent.height - height - 12 : topOffset
         radius: Tokens.base("radius.panel", 22)
         color: Tokens.color("surface.shell")
         border.width: 1; border.color: Tokens.color("border.subtle")
