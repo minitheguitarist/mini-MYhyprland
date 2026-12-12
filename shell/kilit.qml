@@ -37,8 +37,10 @@ ShellRoot {
         readonly property string noteMode: Store.s.lockNotes
         readonly property int offAfter: root.test && Quickshell.env("MB_LOCK_NO_OFF") === "1" ? 0 : Store.s.lockOffSeconds
         readonly property bool busy: phase === "checking" || phase === "success" || phase === "unlocked" || phase === "entering"
-        // Müzik bölümü: bir şarkı çalıyorsa ya da kilit sırasında çaldıysa (duraklatınca kaybolmasın).
-        readonly property bool showMedia: Media.active && (Media.playing || seenPlaying)
+        // Müzik bölümü: Cider ya da telefon (KDE Connect) açıksa ve bir şarkısı varsa görünür; duraklatılmış olsa da.
+        // İkisi de açık değilse görünmez. Başka bir oynatıcı (örneğin tarayıcı) yalnız çalarken ya da kilit sırasında
+        // çaldıysa görünür.
+        readonly property bool showMedia: Media.active && (Media.kind === "cider" || Media.kind === "phone" || Media.playing || seenPlaying)
         readonly property string user: Quickshell.env("USER") || ""
 
         // ---- girdi ----

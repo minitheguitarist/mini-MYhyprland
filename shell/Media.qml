@@ -7,13 +7,14 @@ import Quickshell.Services.Mpris
 
 Singleton {
     id: root
-    // Öncelik: çalan Cider → çalan telefon (KDE Connect) → çalan herhangi biri → duraklamış Cider → ilk oynatıcı.
+    // Öncelik: çalan Cider → çalan telefon (KDE Connect) → çalan herhangi biri → duraklamış Cider → duraklamış telefon → ilk oynatıcı.
     function isKind(p, word) { return ((p.identity || "") + " " + (p.dbusName || "") + " " + (p.desktopEntry || "")).toLowerCase().includes(word); }
     readonly property var player: {
         const list = Mpris.players.values;
         const pick = f => { for (const p of list) if (f(p)) return p; return null; };
         return pick(p => p.isPlaying && isKind(p, "cider")) || pick(p => p.isPlaying && isKind(p, "kdeconnect"))
-            || pick(p => p.isPlaying) || pick(p => isKind(p, "cider") && p.trackTitle !== "") || (list.length ? list[0] : null);
+            || pick(p => p.isPlaying) || pick(p => isKind(p, "cider") && p.trackTitle !== "")
+            || pick(p => isKind(p, "kdeconnect") && p.trackTitle !== "") || (list.length ? list[0] : null);
     }
     readonly property string kind: !player ? "" : isKind(player, "cider") ? "cider" : isKind(player, "kdeconnect") ? "phone" : "other"
     readonly property bool active: player !== null && player.trackTitle !== ""

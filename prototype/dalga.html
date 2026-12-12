@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morning Bliss — ilerleme animasyonu seçenekleri</title>
+  <style>
+    /* İlerleme çizgisi için tasarım seçenekleri. Her seçenek üç yerde, gerçek boyutunda gösterilir:
+       üst bar, müzik kartı, kilit ekranı. Renkler belirteçlerden gelir. */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #000; color: #F6F1F4; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    body { padding: 28px clamp(16px, 4vw, 48px) 60px; }
+    h1 { font-family: "Inter Display", Inter, sans-serif; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 4px; }
+    p.lead { margin: 0 0 18px; color: rgba(246, 241, 244, 0.62); font-size: 13.5px; max-width: 70ch; line-height: 1.45; }
+    button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+    .tools { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 14px; background: linear-gradient(#000 78%, transparent); }
+    .tools .label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(246, 241, 244, 0.5); margin-right: -8px; }
+    .seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 11px; background: rgba(255, 255, 255, 0.08); }
+    .seg button { padding: 6px 12px; border-radius: 9px; font-size: 12.5px; }
+    .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+    .play { padding: 7px 16px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 13px; }
+
+    .variant { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px 22px; padding: 22px 0; border-top: 1px solid rgba(255, 255, 255, 0.09); align-items: start; }
+    .variant header b { display: block; font-family: "Inter Display", Inter, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .variant header .tag { display: inline-block; margin-bottom: 6px; padding: 2px 9px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
+    .variant header p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: rgba(246, 241, 244, 0.6); }
+    .variant header .now { margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--accent); }
+    .places { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); gap: 16px 26px; justify-content: start; align-items: end; }
+    .place > span { display: block; margin-bottom: 8px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(246, 241, 244, 0.45); }
+    canvas { display: block; cursor: pointer; }
+
+    /* üst bar: müzik çipi */
+    .chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 9px; border-radius: 13px; background: #000; border: 1px solid rgba(255, 255, 255, 0.10); }
+    .chip .pill { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px 0 4px; border-radius: 12px; background: #0E0C10; }
+    .chip i { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); flex: none; }
+    .chip em { font-style: normal; font-size: 11.5px; color: rgba(246, 241, 244, 0.85); white-space: nowrap; }
+    /* müzik kartı */
+    .card { width: 400px; padding: 16px 18px 14px; border-radius: 22px; background: linear-gradient(160deg, #2a2030, #120e15); border: 1px solid rgba(255, 255, 255, 0.10); }
+    .card b { display: block; font-family: "Inter Display", Inter, sans-serif; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+    .card small { display: block; margin-bottom: 8px; font-size: 13px; color: rgba(246, 241, 244, 0.7); }
+    .times { display: flex; justify-content: space-between; font-size: 11px; color: rgba(246, 241, 244, 0.5); font-variant-numeric: tabular-nums; margin-top: -2px; }
+    /* kilit ekranı */
+    .lockbox { width: 460px; padding: 14px 0 6px; }
+    .lockbox b { display: block; font-family: "Inter Display", Inter, sans-serif; font-size: 26px; font-weight: 600; letter-spacing: -0.022em; }
+    .lockbox small { display: block; margin-bottom: 10px; font-size: 15px; color: rgba(246, 241, 244, 0.7); }
+    @media (max-width: 1640px) { .places { grid-template-columns: minmax(0, auto) minmax(0, auto); } }
+    @media (max-width: 1180px) { .places { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .variant { grid-template-columns: 1fr; } .card, .lockbox { width: min(400px, 100%); } }
+  </style>
+</head>
+<body>
+  <h1>İlerleme animasyonu: hangisi?</h1>
+  <p class="lead">Aynı çizgi üst barda, müzik kartında ve kilit ekranında kullanılıyor. Aşağıda beş seçenek var; her biri üç yerde gerçek boyutunda duruyor. Çizgiye tıklayınca o noktaya atlar. Beğendiğinizin harfini söylemeniz yeterli.</p>
+
+  <div class="tools">
+    <button class="play" id="play" type="button">Duraklat</button>
+    <span class="label">Palet</span><div class="seg" id="seg-palette"></div>
+    <span class="label">Doygunluk</span><div class="seg" id="seg-sat"></div>
+  </div>
+
+  <main id="list"></main>
+
+  <script>window.MB = {};</script>
+  <script src="tokens.generated.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const T = window.MB_TOKENS;
+    const state = { palette: T.order[0], sat: 'soft', playing: true, pos: 0.36, phase: 0, amp: 1 };
+    let C = {};
+    function applyTokens() {
+      const s = T.palettes[state.palette].sets.dark[state.sat];
+      C = { a: s['accent.primary'], b: s['accent.secondary'], c: s['accent.tertiary'], on: s['text.onAccent'] };
+      const r = document.documentElement.style;
+      r.setProperty('--accent', C.a); r.setProperty('--accent-2', C.b); r.setProperty('--on-accent', C.on);
+    }
+
+    // Boyut takımı: [çizgi, genlik, dalga boyu, tutamak, yükseklik]
+    const SIZE = { bar: { w: 92, h: 16, stroke: 2, amp: 2.3, wl: 13, thumb: 3.2 }, card: { w: 364, h: 30, stroke: 3.2, amp: 4.5, wl: 26, thumb: 6 }, lock: { w: 460, h: 40, stroke: 3.6, amp: 5.2, wl: 30, thumb: 7 } };
+    const REST = 'rgba(255,255,255,0.30)';
+
+    const VARIANTS = [
+      { id: 'A', name: 'Dalga', now: 'Şu an kullanılan', text: 'Çalınan kısım tek ve düzenli bir dalga, kalan kısım düz çizgi, yuvarlak tutamak. Duraklatınca düzleşir.',
+        draw(g, z, px, k) {
+          line(g, px + z.thumb + 2, k.W - k.pad, k.mid, REST, z.stroke * 0.75);
+          g.strokeStyle = C.a; g.lineWidth = z.stroke; g.beginPath();
+          for (let x = k.pad; x <= px; x++) { const e = Math.max(0, Math.min(1, (x - k.pad) / 8, (px - x) / 8)); const y = k.mid + state.amp * z.amp * e * Math.sin(x / z.wl * 6.283 - state.phase); x === k.pad ? g.moveTo(x, y) : g.lineTo(x, y); }
+          g.stroke(); dot(g, px, k.mid, z.thumb, C.a);
+        } },
+      { id: 'B', name: 'Akış', text: 'Dalga baştan sakin başlar, tutamağa yaklaştıkça büyür; renk lavantadan pembeye akar. Tutamak dik bir kapsül (telefondaki gibi).',
+        draw(g, z, px, k) {
+          line(g, px + z.thumb + 2, k.W - k.pad, k.mid, REST, z.stroke * 0.75);
+          const gr = g.createLinearGradient(k.pad, 0, Math.max(k.pad + 1, px), 0); gr.addColorStop(0, C.c); gr.addColorStop(0.5, C.b); gr.addColorStop(1, C.a);
+          g.strokeStyle = gr; g.lineWidth = z.stroke; g.beginPath();
+          const span = Math.max(1, px - k.pad);
+          for (let x = k.pad; x <= px; x++) { const u = (x - k.pad) / span, e = Math.min(1, (px - x) / 6); const y = k.mid + state.amp * z.amp * 1.25 * (0.15 + 0.85 * u * u) * e * Math.sin(x / z.wl * 6.283 - state.phase * 1.2); x === k.pad ? g.moveTo(x, y) : g.lineTo(x, y); }
+          g.stroke();
+          const w = Math.max(3, z.thumb * 0.8), h = Math.min(k.H - 2, z.thumb * 3.1);
+          g.fillStyle = C.a; round(g, px - w / 2, k.mid - h / 2, w, h, w / 2); g.fill();
+        } },
+      { id: 'C', name: 'Çift dalga', text: 'İki dalga iç içe: öndeki belirgin, arkadaki soluk ve farklı hızda. Daha canlı ve derin; tutamak küçük, ışıklı bir nokta.',
+        draw(g, z, px, k) {
+          line(g, px + z.thumb + 2, k.W - k.pad, k.mid, REST, z.stroke * 0.75);
+          const wave = (color, alpha, ampK, wlK, phK, lw) => { g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = lw; g.beginPath();
+            for (let x = k.pad; x <= px; x++) { const e = Math.max(0, Math.min(1, (x - k.pad) / 8, (px - x) / 8)); const y = k.mid + state.amp * z.amp * ampK * e * Math.sin(x / (z.wl * wlK) * 6.283 - state.phase * phK); x === k.pad ? g.moveTo(x, y) : g.lineTo(x, y); }
+            g.stroke(); g.globalAlpha = 1; };
+          wave(C.b, 0.55, 1.25, 1.6, -0.7, z.stroke * 0.8);
+          wave(C.a, 1, 1, 1, 1, z.stroke);
+          g.shadowColor = C.a; g.shadowBlur = z.thumb * 2.2; dot(g, px, k.mid, z.thumb * 0.82, '#fff'); g.shadowBlur = 0;
+        } },
+      { id: 'D', name: 'Nabız', text: 'Çizgi yerine ince çubuklar: çalınan kısım müzikle birlikte atar, kalan kısım alçak ve soluk durur. Daha "müzik" hissi verir; tutamak yok.',
+        draw(g, z, px, k) {
+          const bw = Math.max(2, z.stroke * 0.85), gap = bw * 0.95, n = Math.floor((k.W - k.pad * 2 + gap) / (bw + gap));
+          for (let i = 0; i < n; i++) {
+            const x = k.pad + i * (bw + gap), played = x + bw / 2 <= px;
+            const seed = Math.sin(i * 12.9898) * 43758.5453, r = seed - Math.floor(seed);
+            const beat = 0.5 + 0.5 * Math.sin(state.phase * 1.6 + i * 0.55 + r * 6);
+            const near = Math.max(0, 1 - Math.abs(x - px) / (z.wl * 1.4));
+            const h = played ? Math.max(bw, (k.H - 2) * (0.25 + 0.5 * r + 0.25 * near) * (0.35 + 0.65 * (state.amp * beat + (1 - state.amp) * 0.25))) : Math.max(bw, (k.H - 2) * 0.18);
+            g.fillStyle = played ? (i % 5 === 0 ? C.b : C.a) : 'rgba(255,255,255,0.26)';
+            round(g, x, k.mid - h / 2, bw, h, bw / 2); g.fill();
+          }
+        } },
+      { id: 'E', name: 'Kurdele', text: 'Çizgi değil, kalınlığı değişen dolgulu bir kurdele: hat kalemiyle çizilmiş gibi. En yumuşak ve en "Morning Bliss" olanı; tutamak içi boş bir halka.',
+        draw(g, z, px, k) {
+          line(g, px + z.thumb + 3, k.W - k.pad, k.mid, REST, z.stroke * 0.75);
+          const gr = g.createLinearGradient(k.pad, 0, Math.max(k.pad + 1, px), 0); gr.addColorStop(0, C.b); gr.addColorStop(1, C.a);
+          const top = [], bot = [];
+          for (let x = k.pad; x <= px; x++) {
+            const e = Math.max(0, Math.min(1, (x - k.pad) / 10, (px - x) / 10));
+            const c = k.mid + state.amp * z.amp * 0.9 * e * Math.sin(x / (z.wl * 1.15) * 6.283 - state.phase);
+            const th = z.stroke * (0.35 + 0.95 * e * (0.5 + 0.5 * Math.sin(x / (z.wl * 1.15) * 6.283 - state.phase + 1.4)) + (1 - state.amp) * 0.4);
+            top.push([x, c - th / 2]); bot.push([x, c + th / 2]);
+          }
+          if (top.length > 1) { g.fillStyle = gr; g.beginPath(); g.moveTo(top[0][0], top[0][1]); top.forEach((p) => g.lineTo(p[0], p[1])); bot.reverse().forEach((p) => g.lineTo(p[0], p[1])); g.closePath(); g.fill(); }
+          g.strokeStyle = C.a; g.lineWidth = Math.max(1.6, z.stroke * 0.6); g.beginPath(); g.arc(px, k.mid, z.thumb * 0.95, 0, 6.283); g.stroke();
+          dot(g, px, k.mid, z.thumb * 0.34, C.a);
+        } },
+    ];
+
+    function line(g, x0, x1, y, color, lw) { if (x1 <= x0) return; g.strokeStyle = color; g.lineWidth = lw; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+    function dot(g, x, y, r, color) { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+    function round(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+    // ---- sayfa ----
+    const canvases = [];
+    function build() {
+      document.getElementById('list').innerHTML = VARIANTS.map((v) => `
+        <section class="variant" data-v="${v.id}">
+          <header><span class="tag">${v.id}</span><b>${v.name}</b><p>${v.text}</p>${v.now ? `<div class="now">${v.now}</div>` : ''}</header>
+          <div class="places">
+            <div class="place"><span>Üst bar</span><div class="chip"><div class="pill"><i></i><em>Sabaha Karşı — Lodos Kolektifi</em><canvas data-size="bar"></canvas></div></div></div>
+            <div class="place"><span>Müzik kartı</span><div class="card"><b>Sabaha Karşı</b><small>Lodos Kolektifi</small><canvas data-size="card"></canvas><div class="times"><span class="t0"></span><span>03:48</span></div></div></div>
+            <div class="place"><span>Kilit ekranı</span><div class="lockbox"><b>Sabaha Karşı</b><small>Lodos Kolektifi</small><canvas data-size="lock"></canvas><div class="times"><span class="t0"></span><span>03:48</span></div></div></div>
+          </div>
+        </section>`).join('');
+      canvases.length = 0;
+      document.querySelectorAll('canvas').forEach((el) => {
+        const z = SIZE[el.dataset.size], v = VARIANTS.find((x) => x.id === el.closest('.variant').dataset.v), dpr = window.devicePixelRatio || 1;
+        el.style.width = z.w + 'px'; el.style.height = z.h + 'px'; el.width = Math.round(z.w * dpr); el.height = Math.round(z.h * dpr);
+        el.addEventListener('click', (e) => { const r = el.getBoundingClientRect(); state.pos = Math.max(0, Math.min(1, (e.clientX - r.left - z.thumb) / (r.width - z.thumb * 2))); });
+        canvases.push({ el, z, v, dpr });
+      });
+    }
+    const clock = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (state.playing) { state.phase += dt * 4.6; state.pos += dt / 228; if (state.pos > 1) state.pos = 0; }
+      state.amp += ((state.playing ? 1 : 0) - state.amp) * Math.min(1, dt * 6);
+      for (const c of canvases) {
+        const g = c.el.getContext('2d'), z = c.z;
+        g.setTransform(c.dpr, 0, 0, c.dpr, 0, 0); g.clearRect(0, 0, z.w, z.h); g.lineCap = 'round'; g.lineJoin = 'round';
+        const k = { W: z.w, H: z.h, mid: z.h / 2, pad: z.thumb + 1 };
+        c.v.draw(g, z, k.pad + (z.w - k.pad * 2) * state.pos, k);
+      }
+      document.querySelectorAll('.t0').forEach((el) => { el.textContent = clock(state.pos * 228); });
+      requestAnimationFrame(frame);
+    }
+    function seg(el, options, get, set) {
+      const draw = () => { el.innerHTML = options.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${get() === v}">${l}</button>`).join(''); };
+      el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; set(b.dataset.v); draw(); }); draw();
+    }
+    seg(document.getElementById('seg-palette'), T.order.map((id) => [id, T.palettes[id].name]), () => state.palette, (v) => { state.palette = v; applyTokens(); });
+    seg(document.getElementById('seg-sat'), [['soft', 'Yumuşak'], ['vivid', 'Canlı']], () => state.sat, (v) => { state.sat = v; applyTokens(); });
+    document.getElementById('play').addEventListener('click', (e) => { state.playing = !state.playing; e.currentTarget.textContent = state.playing ? 'Duraklat' : 'Çal'; });
+    const q = new URLSearchParams(location.search);
+    if (q.get('paused')) { state.playing = false; document.getElementById('play').textContent = 'Çal'; }
+    if (q.get('phase')) state.phase = Number(q.get('phase'));
+    applyTokens(); build(); requestAnimationFrame(frame);
+    window.MB.dalga = state;
+  })();
+  </script>
+</body>
+</html>

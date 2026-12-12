@@ -111,3 +111,7 @@ CSS ve JS içinde sabit renk ya da piksel değeri yoktur; hepsi `tokens/*.json` 
 - Şarkılar, sanatçılar ve hava verisi uydurmadır; albüm kapakları sayfada çizilir.
 - Pencere küçükse sahne 1728×1080 kurulup sığacak kadar küçültülür; düzen gerçek ekrandakiyle aynı kalır.
 - Adres çubuğundan durum seçilebilir: `kilit.html?media=none|cider|phone&notifs=show|hidden|none&palette=seher|ayaz|kivrim|sedef&track=0..3`
+
+## İlerleme animasyonu seçenekleri
+
+`dalga.html`: müzik ilerleme çizgisi için beş tasarım (A Dalga, B Akış, C Çift dalga, D Nabız, E Kurdele). Her biri üst bar, müzik kartı ve kilit ekranı boyutunda gösterilir. Seçilen tasarım `shell/ui/Wave.qml` içine taşınır; üç yer de aynı bileşeni kullanır.
