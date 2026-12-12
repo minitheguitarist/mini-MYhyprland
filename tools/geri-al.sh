@@ -24,6 +24,7 @@ for d in "${dizinler[@]}"; do
       case "$tur" in
         gsettings) gsettings set org.gnome.desktop.interface "$anahtar" "$eski" && echo "Ayar geri alındı: $anahtar = $eski" ;;
         mime) [ -n "$eski" ] && xdg-mime default "$eski" "$anahtar" && echo "Varsayılan geri alındı: $anahtar → $eski" ;;
+        mask) systemctl --user unmask "$anahtar" >/dev/null 2>&1 && echo "Maske kaldırıldı: $anahtar" ;;
       esac
     done
     mv "${d}ayar.tsv" "${d}ayar.geri-alindi.tsv"
