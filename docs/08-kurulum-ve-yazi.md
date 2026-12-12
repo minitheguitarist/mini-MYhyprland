@@ -14,6 +14,7 @@ tools/kur.sh
 | `yazi` | Fontconfig düzenini bağlar; GTK/GNOME yazı tipi ayarlarını Inter ve JetBrains Mono yapar | kullanıcı |
 | `qt` | qt6ct/qt5ct renk ve yazı tipi; `kdeglobals` (KDE uygulamalarının renkleri) | kullanıcı |
 | `dolphin` | İlk açılış ayarları; klasörleri Dolphin ile açar | kullanıcı |
+| `uygulama` | Kitty ve Zed temaları (belirteçlerden üretilir); Zed ayarında yalnız tema adları ve kod/uçbirim yazı tipi değişir | kullanıcı |
 | `mangohud` | Gösterge görünümü (Inter, palet renkleri) | kullanıcı |
 | `konum` | Hava durumu için şehir seçimi | kullanıcı |
 
@@ -39,7 +40,9 @@ Kabukta rol kendiliğinden seçilir (`shell/ui/Label.qml`); bileşenler yalnız 
 - Fontconfig: `-apple-system`, `Segoe UI`, `SF Pro`, `Cantarell`, `Adwaita Sans` isteyen uygulama ve sayfalar Inter alır. Helvetica ve Arial'a dokunulmaz (belge ölçüleri değişmesin).
 - Çizim: gri tonlu yumuşatma, alt piksel renklendirme kapalı (OLED), Inter'de ipucu kapalı.
 
-Uçbirim Inter'e çevrilmedi: Inter eş aralıklı değil, sütunlar kayar.
+Uçbirim ve kod düzenleyici Inter'e çevrilmedi: Inter eş aralıklı değil, sütunlar kayar. Kitty ve Zed'in kod alanı JetBrains Mono, Zed'in arayüzü Inter kullanır.
+
+Palet, mod ya da doygunluk değişince `tools/tema-uygula.sh` çalışır: sistemin koyu/açık tercihini günceller (GTK uygulamaları ve Zed bunu izler), Kitty'ye ayarını yeniden okutur, Hyprland'i yeniler.
 
 ## 3. Qt ve Dolphin
 

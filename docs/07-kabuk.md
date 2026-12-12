@@ -57,7 +57,7 @@ Deneme oturumunda görülemedi; gerçek oturumda bakılmalı:
 - **Spotlight dosya aramıyor.**
 - **Yalnız yerleşim A** (genel bakış ve widget) taşındı.
 - **Tasarım laboratuvarı** taşınmadı; karşılığı ayar ekranı.
-- **Kitty, Zed, Dolphin temaları** yapılmadı (Aşama 4.6); `~/.config/kitty` değişmedi.
+- **Kitty, Zed ve Dolphin temaları** sonradan eklendi (bkz. 08-kurulum-ve-yazi.md).
 
 ## 5. Eklenenler
 

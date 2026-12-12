@@ -7,7 +7,7 @@
 #   tools/kur.sh konumsil        ek konumları sil, yalnız ana konum kalsın
 #   tools/kur.sh yazi qt         yalnız seçilen adımlar
 #
-# Adımlar: paket  yazi  qt  dolphin  mangohud  konum
+# Adımlar: paket  yazi  qt  dolphin  uygulama (Kitty, Zed)  mangohud  konum
 #
 # Yalnız "paket" adımı yönetici yetkisi ister (sudo dnf install); dnf neyi kuracağını gösterip onay sorar.
 # Diğer her şey kullanıcı dizininde kalır. Değiştirilen her dosya ve ayar önce yedeklenir:
@@ -164,6 +164,42 @@ EOF
   fi
 }
 
+adim_uygulama() {
+  baslik "Kitty ve Zed temaları"
+  uret
+  bagla "$ayar/kitty/kitty.conf" "$kok/system/kitty/kitty.conf"
+  bagla "$ayar/kitty/morningbliss.conf" "$kok/generated/kitty-theme.conf"
+  if command -v zed >/dev/null || command -v zeditor >/dev/null || [ -d "$ayar/zed" ]; then
+    bagla "$ayar/zed/themes/morningbliss.json" "$kok/generated/zed-theme.json"
+    # Zed ayarı kullanıcının dosyasıdır: yalnız tema adları ve kod/uçbirim yazı tipi değiştirilir, gerisi aynen kalır.
+    local zs="$ayar/zed/settings.json"
+    if [ -f "$zs" ]; then
+      node -e '
+        let s = require("fs").readFileSync(process.argv[1], "utf8");
+        s = s.replace(/("theme"\s*:\s*\{)([^}]*)(\})/, (m, a, b, c) => a + b
+          .replace(/("mode"\s*:\s*)"[^"]*"/, "$1\"system\"")
+          .replace(/("light"\s*:\s*)"[^"]*"/, "$1\"Morning Bliss Light\"")
+          .replace(/("dark"\s*:\s*)"[^"]*"/, "$1\"Morning Bliss Dark\"") + c);
+        s = s.replace(/("buffer_font_family"\s*:\s*)"[^"]*"/, "$1\"JetBrains Mono\"");
+        s = s.replace(/("terminal"\s*:\s*\{[^}]*"font_family"\s*:\s*)"[^"]*"/, "$1\"JetBrains Mono\"");
+        process.stdout.write(s.replace(/\n$/, ""));
+      ' "$zs" | yaz "$zs"
+    else
+      yaz "$zs" <<'JSON'
+{
+  "ui_font_family": "Inter",
+  "buffer_font_family": "JetBrains Mono",
+  "terminal": { "font_family": "JetBrains Mono" },
+  "theme": { "mode": "system", "light": "Morning Bliss Light", "dark": "Morning Bliss Dark" }
+}
+JSON
+    fi
+  else
+    bilgi "Zed kurulu değil; atlandı."
+  fi
+  "$kok/tools/tema-uygula.sh"
+}
+
 adim_mangohud() {
   baslik "MangoHud"
   bagla "$ayar/MangoHud/MangoHud.conf" "$kok/system/mangohud/MangoHud.conf"
@@ -222,11 +258,11 @@ adim_konumsil() {
 }
 
 adimlar=("$@")
-[ ${#adimlar[@]} -gt 0 ] || adimlar=(paket yazi qt dolphin mangohud konum)
+[ ${#adimlar[@]} -gt 0 ] || adimlar=(paket yazi qt dolphin uygulama mangohud konum)
 for a in "${adimlar[@]}"; do
   case "$a" in
-    paket|yazi|qt|dolphin|mangohud|konum|konumekle|konumsil) "adim_$a" ;;
-    *) echo "Bilinmeyen adım: $a (paket yazi qt dolphin mangohud konum konumekle konumsil)" >&2; exit 1 ;;
+    paket|yazi|qt|dolphin|uygulama|mangohud|konum|konumekle|konumsil) "adim_$a" ;;
+    *) echo "Bilinmeyen adım: $a (paket yazi qt dolphin uygulama mangohud konum konumekle konumsil)" >&2; exit 1 ;;
   esac
 done
 

@@ -65,7 +65,7 @@ Singleton {
     // ---- palet / mod / doygunluk: belirteç üreticisini çalıştırır ----
     function setTheme(key, value) {
         themeProc.command = ["sh", "-c",
-            'cd "$(dirname "$(readlink -f "$1")")/.." && node tokens/build.mjs --' + key + ' "$2" && hyprctl reload',
+            'cd "$(dirname "$(readlink -f "$1")")/.." && node tokens/build.mjs --' + key + ' "$2" && tools/tema-uygula.sh',
             "sh", Quickshell.shellPath("shell.qml"), value];
         themeProc.running = true;
     }
