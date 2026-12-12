@@ -40,7 +40,47 @@ Sonra oturumu kapatıp giriş ekranında **Hyprland** oturumunu seçin.
 
 **Geri alma.** Kurucu değiştirdiği her dosyayı ve ayarı önce `~/.local/state/morningbliss/yedek/` altına yedekler. `tools/geri-al.sh` hepsini eski haline döndürür (paketler ve depolar hariç). Mevcut masaüstünüze (GNOME vb.) dokunulmaz; giriş ekranından her zaman seçilebilir.
 
-**Kurucunun yapmadıkları:** NVIDIA sürücüsü, ASUS araçları (`asusctl`), önyükleyici, sistem servisleri, giriş ekranı. Bunlar sizin sisteminizde nasılsa öyle kalır.
+Kurucunun **kurmadığı ve ayarlamadığı** şeyler aşağıda ayrı bir bölümde; sıfır kurulumda onları elle yapmanız gerekir.
+
+## Kurucunun yapmadıkları
+
+Kurucu yalnız masaüstünün kendisini kurar. Sıfırdan kurulan bir sistemde aşağıdakiler **size kalır**.
+
+### Kurucudan önce gerekenler
+
+| Ne | Neden kurucu yapmaz | Ne yapmalı |
+|---|---|---|
+| Fedora ve bir giriş ekranı (GDM, SDDM…) | Kurucu oturum açmış bir kullanıcıyla çalışır | Fedora Workstation kurulumu yeter |
+| Ekran kartı sürücüsü (NVIDIA) | Çekirdek modülü, yeniden başlatma ve Secure Boot kararı gerektirir | RPM Fusion'dan `akmod-nvidia` |
+| `git` | Depoyu indirmek için | `sudo dnf install git` |
+
+### Kurucunun hiç dokunmadıkları
+
+| Ne | Etkisi | Ne yapmalı |
+|---|---|---|
+| ASUS araçları: `asusctl`, ROG Control Center | Yoksa güç profili `power-profiles-daemon`'a düşer (o da yoksa gizlenir), GPU modu görünmez, ROG tuşu bir şey açmaz | Terra ya da `lukenukem/asus-linux` deposundan kurun |
+| İmleç teması (Bibata) | Fedora deposunda paketi yok. Kurulu değilse sistemin varsayılan imleci kullanılır | Temayı `~/.local/share/icons/` altına koyun; adı makine profilinde (`cursor_theme`) |
+| Duvar kâğıtlarınız | Kurucu görsel indirmez | Görsellerinizi `~/Pictures/Wallpapers/` altına koyun. Paletlerin sahneleri için: `tools/duvar-uret.sh` |
+| skwd-wall'ın kendi ayarları | Kurucu yalnız paketi kurar ve Super + W'ye bağlar | Kaynaklar, geçişler, Steam/Wallhaven hesabı: seçicinin içinden. Renk üretimini uygulamalara yazdırmayı açmayın; bu temayla çakışır |
+| Wallpaper Engine sahneleri | Steam ve Wallpaper Engine lisansı gerekir | Steam'i ve Wallpaper Engine'i kurup sahneleri indirin |
+| Uçbirim istemi (zsh, oh-my-zsh, tema) | Kabuk tercihi kişiseldir. Kurucu yalnız Kitty'nin rengini ve yazı tipini ayarlar | Kendi `~/.zshrc` dosyanızı geri koyun |
+| Zed'in kendisi | Zed Fedora deposunda yok | Zed'i kendiniz kurun; tema dosyası hazır bekler. Zed kurulu değilken `uygulama` adımı Zed kısmını atlar; kurduktan sonra `tools/kur.sh uygulama` |
+| Tarayıcı ve varsayılan tarayıcı | Kurucu tarayıcı kurmaz, varsayılanı değiştirmez | Kurduktan sonra: `xdg-settings set default-web-browser <ad>.desktop`. Bozuk bir kayıt varsa `tools/kur.sh dogrula` uyarır |
+| MY-DOT (Super + A paneli) | Ayrı bir proje | Kurulu değilse Super + A bir şey açmaz |
+| Diğer uygulamalar (Steam, KDE Connect, müzik çalar…) | Masaüstünün parçası değil | İhtiyacınıza göre |
+| Önyükleyici, bölümler, sistem servisleri | Bilerek kapsam dışı | — |
+
+### Kurucunun kurup ayarını size bıraktıkları
+
+- **Kabuk ayarları** (bar konumu, palet, mod, doygunluk, profil anahtarları) varsayılanla açılır: Seher · koyu · yumuşak. Super + I ile değiştirin. Ayarlar `~/.local/state/quickshell/` altında durur; taşımak isterseniz o klasörü yedekleyin.
+- **Makine profili:** tanınmayan bilgisayar genel profille açılır (her ekran kendi kipinde, ölçeksiz, ABD klavyesi). Yüksek yenileme hızı, kesirli ölçek ve Türkçe klavye için profil yazmanız gerekir (bir sonraki bölüm).
+- **Hava durumu konumu:** kurucu sorar; atlarsanız hava kartı görünmez (`tools/kur.sh konum`).
+- **Harici ekran parlaklığı:** monitörün menüsünde DDC/CI açık olmalı.
+- **MangoHud:** yalnız görünümü ayarlanır; oyunlarda açmak için Steam'de başlatma seçeneğine `mangohud %command%` yazın.
+
+### Kurucu neleri kurar (merak edenler için)
+
+Hyprland ve yardımcıları (kilit, boşta kalma, gece ışığı, yetki istemi, portal, `uwsm`), Quickshell, Kitty, skwd-wall v2, Dolphin ve küçük resim eklentileri, Inter ve JetBrains Mono, `qt5ct`/`qt6ct`, MangoHud, parlaklık/medya/ekran görüntüsü/pano araçları, Node.js. Tam liste `tools/kur.sh` dosyasının başında.
 
 ## Başka bir bilgisayar
 
