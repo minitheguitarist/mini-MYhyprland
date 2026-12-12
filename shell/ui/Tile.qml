@@ -14,7 +14,7 @@ Rectangle {
 
     implicitHeight: Tokens.base("size.controlLarge", 52)
     implicitWidth: 180
-    radius: Tokens.base("radius.card", 16)
+    radius: title === "" ? height / 2 : Tokens.base("radius.card", 16)
     color: active ? Tokens.color("accent.primary")
          : hov.hovered || activeFocus ? Tokens.color("surface.shellHover") : Tokens.color("surface.shellRaised")
     Behavior on color { ColorAnimation { duration: 120 } }
@@ -26,7 +26,16 @@ Rectangle {
 
     readonly property color ink: active ? Tokens.color("text.onAccent") : danger ? Tokens.color("state.danger") : Tokens.color("text.primary")
 
+    // Başlıksız kullanım: yuvarlak ikon düğmesi (ikon tam ortada).
+    readonly property bool iconOnly: title === ""
+    Icon {
+        visible: root.iconOnly && root.icon !== ""
+        anchors.centerIn: parent
+        size: Math.min(20, root.height * 0.55)
+        name: root.icon; line: root.ink; tone: root.active ? root.ink : Tokens.color("accent.secondary")
+    }
     RowLayout {
+        visible: !root.iconOnly
         anchors.fill: parent
         anchors.leftMargin: 14; anchors.rightMargin: 12
         spacing: 10
