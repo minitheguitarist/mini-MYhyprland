@@ -65,6 +65,10 @@ hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"), { description = "Kilitle" })
 hl.bind(key("SHIFT + Space"), hl.dsp.exec_cmd("hyprctl switchxkblayout current next"), { description = "Klavye düzeni" })
 hl.bind(key("SHIFT + R"), hl.dsp.reload_config(), { description = "Yapılandırmayı yeniden yükle" })
 
+-- Ekran görüntüsü: bölge seç, panoya kopyala. Print: tüm ekran.
+hl.bind(key("SHIFT + S"), hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy"), { description = "Ekran görüntüsü (bölge)" })
+hl.bind("Print", hl.dsp.exec_cmd("grim - | wl-copy"), { description = "Ekran görüntüsü (tüm ekran)" })
+
 -- Kabuk
 hl.bind(key("D"), shell("toggle", "overview"), { description = "Genel bakış" })
 hl.bind(key("N"), shell("toggle", "panel"), { description = "Kontrol paneli ve bildirimler" })

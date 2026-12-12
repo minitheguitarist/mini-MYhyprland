@@ -209,7 +209,25 @@ const luaTable = (obj, indent = '  ') =>
 const luaBanner = '-- OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.json, üretici: node tokens/build.mjs\n';
 const lua = luaBanner + 'return ' + luaTable({ active: resolved.active, name: resolved.name, base: resolved.base, color: resolved.color, wallpaper: resolved.wallpaper }) + '\n';
 
+// hyprlock: renkler değişken olarak; düzen hypr/hyprlock.conf içinde.
+const lockColor = (key) => `rgba(${resolved.color[key].slice(1).toLowerCase().padEnd(8, 'f')})`;
+const lock = [
+  '# OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.json, üretici: node tokens/build.mjs',
+  `$mb_shell = ${lockColor('surface.shell')}`,
+  `$mb_raised = ${lockColor('surface.shellRaised')}`,
+  `$mb_text = ${lockColor('text.primary')}`,
+  `$mb_text2 = ${lockColor('text.secondary')}`,
+  `$mb_accent = ${lockColor('accent.primary')}`,
+  `$mb_accent2 = ${lockColor('accent.secondary')}`,
+  `$mb_accent3 = ${lockColor('accent.tertiary')}`,
+  `$mb_danger = ${lockColor('state.danger')}`,
+  `$mb_ok = ${lockColor('state.success')}`,
+  `$mb_font = ${String(base['font.family.sans']).split(',')[0].replace(/"/g, '').trim()}`,
+  '',
+].join('\n');
+
 const targets = [
+  [join(root, 'hypr', 'generated', 'hyprlock-colors.conf'), lock],
   [join(root, 'generated', 'active.json'), JSON.stringify(active, null, 2) + '\n'],
   [join(root, 'hypr', 'generated', 'tokens.lua'), lua],
   [join(root, 'shell', 'generated', 'tokens.json'), JSON.stringify(resolved, null, 2) + '\n'],
