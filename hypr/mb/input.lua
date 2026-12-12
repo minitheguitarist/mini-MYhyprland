@@ -27,6 +27,13 @@ pcall(function()
     end
 end)
 
+-- İmleç ekran kartının kendi katmanında çizilir. Hyprland NVIDIA'da varsayılan olarak yazılım imlecine düşer;
+-- o zaman her fare hareketi bütün ekranı yeniden çizdirir ve imleç takılıyor gibi hissettirir.
+-- Pencere içi deneme oturumunda donanım imleci yoktur ve zorlamak Hyprland'i çökertir; orada varsayılan kalır.
+if os.getenv("MB_NO_AUTOSTART") ~= "1" then
+    hl.config({ cursor = { no_hardware_cursors = 0 } })
+end
+
 hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
