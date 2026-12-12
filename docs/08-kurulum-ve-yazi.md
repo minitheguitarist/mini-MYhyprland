@@ -49,7 +49,7 @@ Palet, mod ya da doygunluk değişince `tools/tema-uygula.sh` çalışır: siste
 `node tokens/build.mjs` artık iki dosya daha üretir: `generated/qt6ct-colors.conf` ve `generated/kdeglobals`. Betik bunları `~/.config` altına bağlar; palet ya da mod değişince dosyalar yenilenir, uygulama yeniden açılınca yeni rengi alır. Hyprland oturumunda `QT_QPA_PLATFORMTHEME=qt5ct` ayarlanır (`hypr/mb/look.lua`).
 
 Sınırlar:
-- **Dolphin kurulu olmadığı için görünümü denenmedi.** Renk eşlemesi kâğıt üzerinde.
+- Dolphin'in görünümü gerçek oturumda doğrulandı. KDE uygulamaları şemayı `kdeglobals` içindeki `[UiSettings] ColorScheme` anahtarından ve `~/.local/share/color-schemes/MorningBliss.colors` dosyasından alır; bunlar yoksa açık renkli Breeze'e düşer ve yazılar okunmaz olur.
 - Stil Fusion; Breeze stili kurulu değil. Kvantum bırakıldı (Catppuccin teması palete uymuyordu).
 - `kdeglobals` üretilen bir dosyaya bağlı; KDE uygulamalarının oraya yazdığı ayarlar palet değişince silinir.
 - qt6ct ikon teması kurulum anındaki moda göre yazılır (`breeze-dark` / `breeze`); açık moda geçince `tools/kur.sh qt` yeniden çalıştırılmalı.

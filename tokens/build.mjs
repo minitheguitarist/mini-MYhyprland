@@ -239,14 +239,15 @@ const qtRoles = (text) => [
   'accent.primary', 'text.onAccent', 'accent.tertiary', 'accent.secondary',                      // Highlight HighlightedText Link LinkVisited
   'surface.base', text, 'surface.overlay', 'text.primary', 'text.tertiary',                      // AlternateBase NoRole ToolTipBase ToolTipText PlaceholderText
 ].map(argb).join(', ');
+// qt6ct ve qt5ct aynı biçimi okur: durum başına 21 renk. Dosyada yorum satırı bırakılmaz.
 const qt6ct = [
-  '# OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.json, üretici: node tokens/build.mjs',
   '[ColorScheme]',
   `active_colors=${qtRoles('text.primary')}`,
   `disabled_colors=${qtRoles('text.tertiary')}`,
   `inactive_colors=${qtRoles('text.primary')}`,
   '',
 ].join('\n');
+const qt5ct = qt6ct;
 
 const rgbTriple = (key) => { const h = C[key]; return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(','); };
 const kdeGroup = (name, bg, alt) => [
@@ -276,6 +277,11 @@ const kdeglobals = [
   `smallestReadableFont=${qFont(sansName, 9)}`,
   `fixed=${qFont(monoName, 11)}`,
   'TerminalApplication=kitty',
+  '',
+  // KDE uygulamaları (KColorSchemeManager) şemayı buradan seçer; yoksa sistemin koyu/açık tahminine göre
+  // Breeze'e düşer ve zemin açık, yazı açık kalır.
+  '[UiSettings]',
+  'ColorScheme=MorningBliss',
   '',
   '[WM]',
   `activeFont=${qFont(sansName, 11, 600)}`,
@@ -493,10 +499,32 @@ const zed = JSON.stringify({
   ],
 }, null, 2) + '\n';
 
+// KDE uygulamaları (Dolphin) açılırken kdeglobals'taki ColorScheme adını renk şemaları arasında arar;
+// bulamazsa açık renkli varsayılan palete döner ve yazılar okunmaz olur. Aynı renkler bu yüzden adıyla
+// bir şema dosyası olarak da üretilir (~/.local/share/color-schemes/MorningBliss.colors).
+const kdeColors = [
+  '[General]',
+  'ColorScheme=MorningBliss',
+  'Name=MorningBliss',
+  '',
+  '[KDE]',
+  'contrast=4',
+  '',
+  ...['View', 'Window', 'Button', 'Header', 'Complementary', 'Tooltip', 'Selection'].map((g) => kdeglobals.split('\n\n').find((b) => b.startsWith(`[Colors:${g}]`)) + '\n'),
+  '[WM]',
+  `activeBackground=${rgbTriple('surface.base')}`,
+  `activeForeground=${rgbTriple('text.primary')}`,
+  `inactiveBackground=${rgbTriple('surface.sunken')}`,
+  `inactiveForeground=${rgbTriple('text.tertiary')}`,
+  '',
+].join('\n');
+
 const targets = [
   [join(root, 'hypr', 'generated', 'hyprlock-colors.conf'), lock],
   [join(root, 'generated', 'qt6ct-colors.conf'), qt6ct],
+  [join(root, 'generated', 'qt5ct-colors.conf'), qt5ct],
   [join(root, 'generated', 'kdeglobals'), kdeglobals],
+  [join(root, 'generated', 'MorningBliss.colors'), kdeColors],
   [join(root, 'generated', 'kitty-theme.conf'), kitty],
   [join(root, 'generated', 'zed-theme.json'), zed],
   [join(root, 'generated', 'wallpapers.json'), JSON.stringify(wallpapers, null, 2) + '\n'],

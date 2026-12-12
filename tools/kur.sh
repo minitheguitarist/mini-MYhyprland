@@ -251,7 +251,7 @@ adim_qt() {
   local ikon=breeze-dark
   grep -q '"mode": "light"' "$kok/generated/active.json" 2>/dev/null && ikon=breeze
   bagla "$ayar/qt6ct/colors/MorningBliss.conf" "$kok/generated/qt6ct-colors.conf"
-  bagla "$ayar/qt5ct/colors/MorningBliss.conf" "$kok/generated/qt6ct-colors.conf"
+  bagla "$ayar/qt5ct/colors/MorningBliss.conf" "$kok/generated/qt5ct-colors.conf"
   yaz "$ayar/qt6ct/qt6ct.conf" <<EOF
 [Appearance]
 color_scheme_path=$ayar/qt6ct/colors/MorningBliss.conf
@@ -286,6 +286,8 @@ fixed="JetBrains Mono,11,-1,5,50,0,0,0,0,0"
 general="Inter,11,-1,5,50,0,0,0,0,0"
 EOF
   bagla "$ayar/kdeglobals" "$kok/generated/kdeglobals"
+  # KDE uygulamaları şemayı adıyla arar; bulamazsa açık renkli varsayılana döner.
+  bagla "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/MorningBliss.colors" "$kok/generated/MorningBliss.colors"
 }
 
 adim_dolphin() {
