@@ -26,10 +26,20 @@ Scope {
         else if (o === "auto" && lidClosed && extConnected) internal = false;
         const hz60 = mobile && Store.s.mobile60hz;
         const glass = mobile && Store.s.mobileReduceGlass;
-        Store.hypr('require("mb.profile").apply({ internal = ' + internal + ', hz60 = ' + hz60 + ', reduce_glass = ' + glass + ' })');
+        // Ayarlar → Ekranlar'da seçilen kip ve konumlar.
+        const prefs = Store.displayPrefs, q = v => '"' + String(v).replace(/[^A-Za-z0-9x@._-]/g, "") + '"';
+        const im = prefs.internal && prefs.internal.mode ? ", internal_mode = " + q(prefs.internal.mode) : "";
+        const ext = [];
+        for (const m of Hyprland.monitors.values) {
+            if (m.name.startsWith("eDP")) continue;
+            const p = prefs[Store.displayKey(m)];
+            if (!p) continue;
+            ext.push("{ output = " + q(m.name) + (p.mode ? ", mode = " + q(p.mode) : "") + ", side = " + q(p.side || "right") + " }");
+        }
+        Store.hypr('require("mb.profile").apply({ internal = ' + internal + ', hz60 = ' + hz60 + ', reduce_glass = ' + glass + im + ', externals = { ' + ext.join(", ") + ' } })');
     }
     property bool extConnected: false   // harici ekran fiziksel olarak takılı mı (dahili kapalıyken de bilinmeli)
-    readonly property string key: [mobile, lidClosed, extConnected, Store.s.displayOverride, Store.s.mobile60hz, Store.s.mobileReduceGlass, Store.gameMode].join()
+    readonly property string key: [mobile, lidClosed, extConnected, Store.s.displayOverride, Store.s.mobile60hz, Store.s.mobileReduceGlass, Store.gameMode, Store.s.displays, names.join("+")].join()
     onKeyChanged: settle.restart()
     Timer { id: settle; interval: 400; onTriggered: if (!Store.gameMode) root.applyProfile() }
 

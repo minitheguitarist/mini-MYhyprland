@@ -31,6 +31,9 @@ Singleton {
             property bool mobileStillWallpaper: true
             property bool mobileReduceGlass: true
             property string displayOverride: "auto"   // auto | dahili | harici | cift
+            // Ekran başına tercih (JSON): { "<ekran tanımı>": { "mode": "1920x1080@120.00", "side": "right" } }
+            // Dahili ekranın anahtarı "internal". Kip boşsa ekranın kendi tercihi (ya da makine profili) geçerlidir.
+            property string displays: "{}"
         }
     }
 
@@ -47,6 +50,15 @@ Singleton {
     property bool perfOverlay: false
     property string profile: "prizde"   // mobil | prizde | masa | cift (Logic.qml hesaplar)
     property int missed: 0            // rahatsız etme / oyun sırasında kaçan bildirim sayısı
+
+    readonly property var displayPrefs: { try { return JSON.parse(s.displays) || {}; } catch (e) { return {}; } }
+    function displayKey(m) { return m.name.startsWith("eDP") ? "internal" : (m.description || m.name); }
+    function setDisplay(m, field, value) {
+        const all = Object.assign({}, displayPrefs), k = displayKey(m);
+        all[k] = Object.assign({}, all[k] || {});
+        if (value === "" || value === undefined) delete all[k][field]; else all[k][field] = value;
+        s.displays = JSON.stringify(all);
+    }
 
     function toggle(name) { open = (open === name) ? "" : name; }
     function close() { open = ""; }

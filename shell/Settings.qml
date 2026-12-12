@@ -2,15 +2,20 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Hyprland
 import qs.ui
 
 Overlay {
     id: root
     name: "settings"
+    onShownChanged: if (shown) Hyprland.refreshMonitors()
+    // Kip ya da konum değişince ekran bilgisi kısa bir gecikmeyle yeniden okunur.
+    Connections { target: Store.s; function onDisplaysChanged() { reread.restart(); } }
+    Timer { id: reread; interval: 1500; onTriggered: Hyprland.refreshMonitors() }
     scrim: "#8C000000"
 
     readonly property var sections: [
-        ["gorunum", "contrast", "Görünüm"], ["duvar", "image", "Duvar kâğıdı"], ["profil", "laptop", "Profiller"],
+        ["gorunum", "contrast", "Görünüm"], ["duvar", "image", "Duvar kâğıdı"], ["ekran", "monitor", "Ekranlar"], ["profil", "laptop", "Profiller"],
         ["oyun", "gamepad", "Oyun modu"], ["kisayol", "keyboard", "Kısayollar"]
     ]
     readonly property var active: Tokens.data.active || ({})
@@ -177,6 +182,60 @@ Overlay {
                             }
                         }
                         Note { text: Store.skwd ? "Palet barın, panellerin ve pencere kenarlıklarının rengini belirler; görselden bağımsızdır. Paletlerin sahneleri skwd-wall kitaplığında \"Morning Bliss\" klasöründe durur." : "Palet değişince bar, paneller ve pencere kenarlıkları birlikte değişir. Güne göre modunda palet saat dilimine göre kendiliğinden seçilir." }
+                    }
+                    ColumnLayout {   // Ekranlar
+                        spacing: 14
+                        H { text: "Ekranlar" }
+                        Repeater {
+                            model: Hyprland.monitors.values
+                            Rectangle {
+                                id: mon
+                                required property var modelData
+                                readonly property var ipc: modelData.lastIpcObject || ({})
+                                readonly property bool internal: modelData.name.startsWith("eDP")
+                                readonly property var pref: Store.displayPrefs[Store.displayKey(modelData)] || ({})
+                                readonly property string res: (ipc.width || modelData.width) + "x" + (ipc.height || modelData.height)
+                                // Bu çözünürlükteki yenileme hızları: yuvarlanmış her değer için en yüksek gerçek kip, en çok beş seçenek.
+                                readonly property var rates: {
+                                    const best = {};
+                                    for (const raw of (ipc.availableModes || [])) {
+                                        const m = String(raw).replace("Hz", ""), at = m.indexOf("@");
+                                        if (at < 0 || m.slice(0, at) !== res) continue;
+                                        const hz = parseFloat(m.slice(at + 1)), k = Math.round(hz);
+                                        if (!best[k] || hz > best[k].hz) best[k] = { hz: hz, mode: m };
+                                    }
+                                    return Object.keys(best).map(Number).sort((a, b) => b - a).slice(0, 5).map(k => [best[k].mode, k + " Hz"]);
+                                }
+                                readonly property string current: {
+                                    const cur = Math.round(ipc.refreshRate || 0);
+                                    for (const r of rates) if (parseInt(r[1]) === cur) return r[0];
+                                    return "";
+                                }
+                                Layout.fillWidth: true
+                                implicitHeight: monCol.implicitHeight + 28
+                                radius: Tokens.base("radius.card", 16)
+                                color: Tokens.color("surface.shellRaised")
+                                border.width: 1; border.color: Tokens.color("border.subtle")
+                                ColumnLayout {
+                                    id: monCol
+                                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                                    spacing: 12
+                                    RowLayout { Layout.fillWidth: true; spacing: 10
+                                        Icon { name: mon.internal ? "laptop" : "monitor"; size: 20; tone: Tokens.color("accent.primary") }
+                                        ColumnLayout { Layout.fillWidth: true; spacing: 0
+                                            Label { Layout.fillWidth: true; text: mon.internal ? "Dahili ekran" : (mon.ipc.model || mon.modelData.name); size: "md"; font.weight: Font.DemiBold }
+                                            Label { Layout.fillWidth: true; size: "xs"; tier: "tertiary"; numeric: true
+                                                    text: mon.modelData.name + " · " + mon.res + " · " + Math.round(mon.ipc.refreshRate || 0) + " Hz" } } }
+                                    Row2 { title: "Yenileme hızı"; visible: mon.rates.length > 1
+                                           desc: mon.internal && Store.s.mobile60hz ? "Pilde 60 Hz ayarı açıksa pilde bu seçim yerine 60 Hz kullanılır." : ""
+                                        Seg { options: mon.rates; value: mon.pref.mode || mon.current; onPicked: v => Store.setDisplay(mon.modelData, "mode", v) } }
+                                    Row2 { title: "Konum"; desc: "Dahili ekrana göre nerede duruyor?"; visible: !mon.internal
+                                        Seg { options: [["left", "Solda"], ["right", "Sağda"], ["above", "Üstte"], ["below", "Altta"]]
+                                              value: mon.pref.side || "right"; onPicked: v => Store.setDisplay(mon.modelData, "side", v) } }
+                                }
+                            }
+                        }
+                        Note { text: "Seçimler ekranın markasına ve modeline göre saklanır; aynı monitörü yeniden taktığınızda kendiliğinden uygulanır. Kip değişince ekran bir an kararabilir." }
                     }
                     ColumnLayout {   // Profiller
                         spacing: 16

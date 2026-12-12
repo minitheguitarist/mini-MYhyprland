@@ -63,6 +63,10 @@ Deneme oturumunda görülemedi; gerçek oturumda bakılmalı:
 
 Prototipte olmayan, masaüstünde gerekli olanlar: pano geçmişi kaydı (`cliphist`), ekran görüntüsü (Super + Shift + S bölge, Print tüm ekran; panoya), boşta kalma (`hypridle`: 5 dk kilit, 6 dk ekran kapanır; uyku tetiklenmez), acil çıkış (Super + Ctrl + Shift + E).
 
+## 5b. Ekran ayarları (sonradan)
+
+Ayarlar → Ekranlar: her ekran için yenileme hızı, harici ekran için dahili ekrana göre konum (solda, sağda, üstte, altta). Tercihler ekranın tanımına göre saklanır ve ekran takıldığında, yapılandırma yenilendiğinde yeniden uygulanır (`mb.profile`). Pilde 60 Hz profili dahili ekrandaki seçimin önündedir. Gerçek donanımda 1080p harici ekranla (DP) 60 ↔ 120 Hz ve sağ ↔ sol geçişi doğrulandı.
+
 ## 6. Sistemde değişenler
 
 - `~/.config/hypr` ve `~/.config/quickshell/morningbliss` depoya bağlı (bkz. 06-iskelet.md §5).

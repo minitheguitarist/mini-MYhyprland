@@ -13,10 +13,21 @@ function M.apply(o)
         if o.internal == false then
             hl.monitor({ output = name, disabled = true })
         elseif MODE then
-            hl.monitor({ output = name, mode = o.hz60 and MODE.hz_low or MODE.hz_high, position = "0x0", scale = MODE.scale or 1 })
+            -- Pilde 60 Hz profili her şeyin önündedir; değilse kullanıcının ayarlardan seçtiği kip, o da yoksa profilin yüksek kipi.
+            local mode = o.hz60 and MODE.hz_low or o.internal_mode or MODE.hz_high
+            hl.monitor({ output = name, mode = mode, position = "0x0", scale = MODE.scale or 1 })
+        elseif o.internal_mode then
+            hl.monitor({ output = name, mode = o.internal_mode, position = "0x0", scale = 1 })
         else
             hl.monitor({ output = name, mode = "preferred", position = "0x0", scale = 1 })
         end
+    end
+    -- Harici ekranlar: ayarlardan seçilen kip ve dahili ekrana göre konum.
+    local side = { right = "auto-right", left = "auto-left", above = "auto-up", below = "auto-down" }
+    for _, e in ipairs(o.externals or {}) do
+        local scale = 1
+        for _, m in ipairs(host.monitors) do if m.output == e.output and m.scale then scale = m.scale end end
+        hl.monitor({ output = e.output, mode = e.mode or "preferred", position = side[e.side] or "auto-right", scale = scale })
     end
     -- Cam ve gölge: mobil profilde hafifler (kapanmaz)
     if o.reduce_glass then
