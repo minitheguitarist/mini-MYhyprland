@@ -147,7 +147,7 @@ Overlay {
                     RowLayout { Layout.fillWidth: true; spacing: 8
                         Icon { name: "cpu"; size: 18 }
                         Label { text: "Sistem"; font.weight: Font.DemiBold; Layout.fillWidth: true }
-                        Label { text: Sys.gpuMode + " · " + (Sys.onBattery ? "Pilde" : "Prizde"); size: "xs"; tier: "tertiary" } }
+                        Label { text: (Sys.gpuMode !== "?" ? Sys.gpuMode + " · " : "") + (Sys.onBattery ? "Pilde" : "Prizde"); size: "xs"; tier: "tertiary" } }
                     Meter { Layout.fillWidth: true; label: "CPU"; value: Sys.cpu; text: "%" + Math.round(Sys.cpu * 100) }
                     Meter { Layout.fillWidth: true; label: "Bellek"; value: Sys.memUsed / Sys.memTotal; text: Sys.memUsed.toFixed(1) + " / " + Sys.memTotal.toFixed(0) + " GB"; tint: Tokens.color("accent.tertiary") }
                     Meter { Layout.fillWidth: true; visible: Sys.vramTotal > 0; label: "VRAM"; value: Sys.vramTotal ? Sys.vramUsed / Sys.vramTotal : 0; text: Sys.vramUsed.toFixed(1) + " / " + Sys.vramTotal.toFixed(0) + " GB"; tint: Tokens.color("accent.warm") }

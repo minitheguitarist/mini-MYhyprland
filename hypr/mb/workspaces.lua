@@ -1,9 +1,10 @@
 -- Ekran başına çalışma alanı seti: her ekranın kendi 1–9'u vardır.
 -- Dahili ekran 1–9, harici ekran 11–19 numaralarını kullanır; kabuk ikisini de "1–9" olarak gösterir.
+local host = require("mb.host")
 local M = {}
 
 local function is_internal(monitor)
-    return monitor ~= nil and monitor.name:match("^eDP") ~= nil
+    return monitor ~= nil and host.is_internal(monitor.name)
 end
 
 --- Bir ekranın setinin başlangıç numarası (0 ya da 10).
@@ -31,13 +32,15 @@ function M.relative(step)
     return offset + ((n - 1 + step) % 9) + 1
 end
 
-for _, name in ipairs({ "eDP-1", "eDP-2" }) do
+for _, name in ipairs(host.internal) do
     for n = 1, 9 do
         hl.workspace_rule({ workspace = tostring(n), monitor = name, default = (n == 1) })
     end
 end
-for n = 1, 9 do
-    hl.workspace_rule({ workspace = tostring(10 + n), monitor = "HDMI-A-1", default = (n == 1) })
+for _, name in ipairs(host.external) do
+    for n = 1, 9 do
+        hl.workspace_rule({ workspace = tostring(10 + n), monitor = name, default = (n == 1) })
+    end
 end
 
 -- Kurallarda adı geçmeyen bir ekran (başka yuvadan bağlanan harici ekran, deneme oturumu) kendi setinin

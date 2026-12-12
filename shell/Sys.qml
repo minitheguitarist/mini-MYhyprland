@@ -196,17 +196,31 @@ Singleton {
         }
     }
 
-    // ---- güç profili (asusd) ----
+    // ---- güç profili ----
+    // ASUS makinelerde asusd (asusctl), diğerlerinde power-profiles-daemon (powerprofilesctl). İkisi de yoksa
+    // powerBackend boş kalır ve kontrol paneli seçimi göstermez.
+    property string powerBackend: ""           // "", asus, ppd
     property string powerProfile: "Balanced"   // Quiet | Balanced | Performance
+    readonly property var ppdNames: ({ "power-saver": "Quiet", "balanced": "Balanced", "performance": "Performance" })
     function setPowerProfile(p) {
         powerProfile = p;
-        Quickshell.execDetached(["asusctl", "profile", "set", p]);
+        if (powerBackend === "asus") Quickshell.execDetached(["asusctl", "profile", "set", p]);
+        else if (powerBackend === "ppd")
+            Quickshell.execDetached(["powerprofilesctl", "set", p === "Quiet" ? "power-saver" : p === "Performance" ? "performance" : "balanced"]);
     }
     Process {
         id: profProc
-        command: ["sh", "-c", "asusctl profile get 2>/dev/null | sed -n 's/^Active profile: //p'"]
+        command: ["sh", "-c", "if command -v asusctl >/dev/null; then echo asus; asusctl profile get 2>/dev/null | sed -n 's/^Active profile: //p'; " +
+                              "elif command -v powerprofilesctl >/dev/null; then echo ppd; powerprofilesctl get 2>/dev/null; fi"]
         running: true
-        stdout: StdioCollector { onStreamFinished: if (text.trim()) root.powerProfile = text.trim() }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const l = text.trim().split("\n");
+                root.powerBackend = l[0] || "";
+                const v = (l[1] || "").trim();
+                if (v) root.powerProfile = root.ppdNames[v] || v;
+            }
+        }
     }
     function refresh() { profProc.running = true; refreshBrightness(); }
 }

@@ -2,3 +2,5 @@
 /generated/
 /hypr/generated/
 /shell/generated/
+# Makine profili bağı (tools/kur.sh makine)
+/hypr/host.lua

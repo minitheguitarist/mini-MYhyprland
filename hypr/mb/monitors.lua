@@ -1,14 +1,15 @@
--- Ekranlar. Dahili panel GPU moduna göre eDP-1 (iGPU) ya da eDP-2 (dGPU) adını alır;
--- ikisi de aynı paneldir, o yüzden aynı kural iki ada da yazılır.
--- Ölçek 5/3: GNOME'da kullanılan değerle aynı (2880×1800 → 1728×1080 mantıksal), kesirli ama tam bölünür.
+-- Ekranlar. Makineye özgü kipler makine profilinden gelir (hosts/, bkz. mb/host.lua).
+local host = require("mb.host")
 
-local internal = { mode = "2880x1800@120", position = "0x0", scale = 1.666667, vrr = 0 }
-for _, name in ipairs({ "eDP-1", "eDP-2" }) do
-    hl.monitor({ output = name, mode = internal.mode, position = internal.position, scale = internal.scale })
+-- Dahili ekran: profil bir kip verdiyse yüksek yenileme hızıyla açılır.
+if host.internal_mode then
+    for _, name in ipairs(host.internal) do
+        hl.monitor({ output = name, mode = host.internal_mode.hz_high, position = "0x0", scale = host.internal_mode.scale or 1 })
+    end
 end
 
--- Harici ekran: 1920×1080, 200 Hz, ölçeksiz. Dahili ekranın sağına yerleşir.
-hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@200", position = "auto-right", scale = 1 })
+-- Profilde tanımlı sabit ekranlar (örneğin harici monitör).
+for _, m in ipairs(host.monitors) do hl.monitor(m) end
 
 -- Tanınmayan her ekran: kendi tercih ettiği kip, ölçeksiz.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })

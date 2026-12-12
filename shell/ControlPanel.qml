@@ -287,6 +287,7 @@ Overlay {
                     spacing: 8
                     Seg {
                         Layout.fillWidth: true
+                        visible: Sys.powerBackend !== ""
                         options: [["Quiet", "Sessiz"], ["Balanced", "Dengeli"], ["Performance", "Performans"]]
                         value: Sys.powerProfile
                         onPicked: v => Sys.setPowerProfile(v)
@@ -296,7 +297,7 @@ Overlay {
                     Layout.fillWidth: true
                     spacing: 8
                     Label { text: Sys.hasBattery ? (Sys.onBattery ? "Pilde · %" : "Prizde · %") + Sys.batteryPercent : "Prizde"; tier: "secondary"; size: "xs"; numeric: true }
-                    Label { text: "·  " + Sys.gpuMode; tier: "tertiary"; size: "xs" }
+                    Label { visible: Sys.gpuMode !== "?"; text: "·  " + Sys.gpuMode; tier: "tertiary"; size: "xs" }
                     Item { Layout.fillWidth: true }
                     Tile { implicitWidth: 44; implicitHeight: 36; icon: "settings"; onClicked: { Store.settingsSection = "gorunum"; Store.open = "settings"; } }
                     Tile { implicitWidth: 44; implicitHeight: 36; icon: "lock"; onClicked: { Store.close(); Store.run("hyprlock"); } }
