@@ -500,14 +500,36 @@ Item {
                 T { visible: ctl.caps && !field.ok; text: "Caps Lock açık"; color: Tokens.dark("state.warning"); font.pixelSize: 12; font.weight: Font.Medium }
                 T { visible: ctl.fails > 0 && !field.ok && ctl.phase !== "checking"; text: "F9: yedek kilit ekranı"; color: view.ink3; font.pixelSize: 12 }
             }
-            Column {
-                anchors.horizontalCenter: parent.horizontalCenter; spacing: 6
+            // "Ekranı açık tut" düğmesi ve, kapalıyken, ekranın kapanmasına kalan süre
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter; spacing: 12
                 visible: ctl.offAfter > 0 && !ctl.busy
-                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 120; height: 2; radius: 1; color: Qt.rgba(1, 1, 1, 0.14)
-                    Rectangle { height: 2; radius: 1; color: view.ink2; width: 120 * Math.max(0, 1 - ctl.idle / Math.max(1, ctl.offAfter))
-                                Behavior on width { NumberAnimation { duration: 250 } } } }
-                T { anchors.horizontalCenter: parent.horizontalCenter; color: view.ink3; font.pixelSize: 11; font.features: ({ "tnum": 1 })
-                    text: "Ekran " + Math.max(0, Math.ceil(ctl.offAfter - ctl.idle)) + " sn sonra kapanır" }
+                Rectangle {
+                    id: keepBtn
+                    width: keepRow.implicitWidth + 22; height: 30; radius: 15
+                    color: ctl.keepAwake ? view.accent : kh.hovered ? Qt.rgba(1, 1, 1, 0.14) : view.glass
+                    border.width: 1; border.color: ctl.keepAwake ? view.accent : view.glassEdge
+                    scale: kt.pressed ? 0.94 : kh.hovered ? 1.04 : 1
+                    Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 2.4 } }
+                    Behavior on color { ColorAnimation { duration: 160 } }
+                    Row { id: keepRow; anchors.centerIn: parent; spacing: 7
+                        Icon { name: "monitor"; size: 16; anchors.verticalCenter: parent.verticalCenter
+                               line: ctl.keepAwake ? view.onAccent : view.ink2; tone: line; toneOpacity: ctl.keepAwake ? 0.3 : 0.4 }
+                        T { text: "Ekranı açık tut"; font.pixelSize: 12; font.weight: ctl.keepAwake ? Font.DemiBold : Font.Medium
+                            color: ctl.keepAwake ? view.onAccent : view.ink2; anchors.verticalCenter: parent.verticalCenter } }
+                    HoverHandler { id: kh; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { id: kt; onTapped: { ctl.poke(); ctl.toggleKeep(); } }
+                }
+                Column {
+                    visible: !ctl.keepAwake
+                    anchors.verticalCenter: parent.verticalCenter; spacing: 5
+                    T { color: view.ink3; font.pixelSize: 11; font.features: ({ "tnum": 1 })
+                        text: Math.max(0, Math.ceil(ctl.offAfter - ctl.idle)) + " sn sonra kapanır" }
+                    Rectangle { width: 96; height: 2; radius: 1; color: Qt.rgba(1, 1, 1, 0.14)
+                        Rectangle { height: 2; radius: 1; color: view.ink2; width: 96 * Math.max(0, 1 - ctl.idle / Math.max(1, ctl.offAfter))
+                                    Behavior on width { NumberAnimation { duration: 250 } } } }
+                }
+                T { visible: ctl.keepAwake; anchors.verticalCenter: parent.verticalCenter; text: "Ekran kapanmayacak"; color: view.ink3; font.pixelSize: 11 }
             }
         }
     }

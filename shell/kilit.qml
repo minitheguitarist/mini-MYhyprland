@@ -35,7 +35,25 @@ ShellRoot {
         property var notes: []               // [{ app, summary, body, time }]
         property string layout: ""
         readonly property string noteMode: Store.s.lockNotes
-        readonly property int offAfter: root.test && Quickshell.env("MB_LOCK_NO_OFF") === "1" ? 0 : Store.s.lockOffSeconds
+        readonly property int offAfter: root.test && Quickshell.env("MB_LOCK_NO_OFF") === "1" ? 0 : Store.s.lockOffAfter
+        // "Ekranı açık tut": açıkken kilit ekranı ekranı kapatmaz. Seçim hatırlanır (bir sonraki kilitte de geçerlidir).
+        // Açıkken oturumun geçici dizinine bir işaret konur; boşta kalma servisi de (hypr/bin/ekran-kapat.sh) ekranı kapatmaz.
+        readonly property alias keepAwake: keep.keepAwake
+        function toggleKeep() { poke(); keep.keepAwake = !keep.keepAwake; }
+        onKeepAwakeChanged: markKeep()
+        function markKeep() {
+            const f = Quickshell.env("XDG_RUNTIME_DIR") + "/morningbliss-ekran-acik";
+            Quickshell.execDetached(keepAwake ? ["touch", f] : ["rm", "-f", f]);
+        }
+        FileView {
+            path: Quickshell.statePath("kilit.json")
+            blockLoading: true
+            printErrors: false
+            onAdapterUpdated: writeAdapter()
+            onLoadFailed: writeAdapter()
+            onLoaded: lockCtl.markKeep()
+            JsonAdapter { id: keep; property bool keepAwake: false }
+        }
         readonly property bool busy: phase === "checking" || phase === "success" || phase === "unlocked" || phase === "entering"
         // Müzik bölümü: Cider ya da telefon (KDE Connect) açıksa ve bir şarkısı varsa görünür; duraklatılmış olsa da.
         // İkisi de açık değilse görünmez. Başka bir oynatıcı (örneğin tarayıcı) yalnız çalarken ya da kilit sırasında
@@ -76,12 +94,12 @@ ShellRoot {
         Timer { id: successTimer; interval: 560; onTriggered: { lockCtl.phase = "unlocked"; quitTimer.start(); } }
         // Kilit yalnız burada açılır. Başlatan betik çıkış koduna değil bu işarete bakar: işaret yoksa
         // (çökme, yükleme hatası, F9) kilit açılmamış sayılır ve hyprlock devreye girer.
-        Timer { id: quitTimer; interval: 1150; onTriggered: { okFile.setText("ok"); lock.locked = false; Qt.quit(); } }
+        Timer { id: quitTimer; interval: 1150; onTriggered: { okFile.setText("ok"); Quickshell.execDetached(["rm", "-f", Quickshell.env("XDG_RUNTIME_DIR") + "/morningbliss-ekran-acik"]); lock.locked = false; Qt.quit(); } }
         FileView { id: okFile; path: Quickshell.env("XDG_RUNTIME_DIR") + "/morningbliss-kilit-acildi"; blockWrites: true; blockLoading: false; printErrors: false }
         // Boşta kalınca ekranı kapat. Doğrulama ve açılış sırasında sayılmaz.
         Timer {
             interval: 250; repeat: true
-            running: lockCtl.offAfter > 0 && !lockCtl.asleep && !lockCtl.busy
+            running: lockCtl.offAfter > 0 && !lockCtl.keepAwake && !lockCtl.asleep && !lockCtl.busy
             onTriggered: {
                 lockCtl.idle += 0.25;
                 if (lockCtl.idle < lockCtl.offAfter) return;
@@ -167,9 +185,10 @@ ShellRoot {
         enabled: root.test
         function type(text: string): void { if (!lockCtl.poke()) for (const ch of text) lockCtl.type(ch); }
         function enter(): void { lockCtl.submit(); }
-        function phase(): string { return lockCtl.phase + " pw=" + lockCtl.pw.length + " fails=" + lockCtl.fails + " asleep=" + lockCtl.asleep + " media=" + lockCtl.showMedia + " notes=" + lockCtl.notes.length; }
+        function phase(): string { return lockCtl.phase + " pw=" + lockCtl.pw.length + " fails=" + lockCtl.fails + " asleep=" + lockCtl.asleep + " keep=" + lockCtl.keepAwake + " idle=" + lockCtl.idle + " media=" + lockCtl.showMedia + " notes=" + lockCtl.notes.length; }
         function force(name: string): void { lockCtl.phase = name; }
         function media(): void { lockCtl.seenPlaying = true; }
+        function keep(): void { lockCtl.toggleKeep(); }
         function fallback(): void { lockCtl.fallback(); }
         function quit(): void { okFile.setText("ok"); lock.locked = false; Qt.quit(); }
     }

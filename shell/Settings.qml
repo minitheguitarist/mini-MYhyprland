@@ -247,8 +247,8 @@ Overlay {
                         H { text: "Kilit ekranı" }
                         Row2 { title: "Bildirimler"; desc: "Kilitliyken bildirimler görünsün mü? İçerik gizliyken yalnız uygulama adı ve saat görünür."
                             Seg { options: [["show", "Göster"], ["hidden", "İçerik gizli"], ["none", "Yok"]]; value: Store.s.lockNotes; onPicked: v => Store.s.lockNotes = v } }
-                        Row2 { title: "Ekranı kapat"; desc: "Kilitledikten sonra ekran bu süre boşta kalınca kapanır; bir tuş uyandırır."
-                            Seg { options: [["5", "5 sn"], ["15", "15 sn"], ["60", "1 dk"], ["0", "Kapatma"]]; value: String(Store.s.lockOffSeconds); onPicked: v => Store.s.lockOffSeconds = parseInt(v) } }
+                        Row2 { title: "Ekranı kapat"; desc: "Kilitledikten sonra ekran bu süre boşta kalınca kapanır; bir tuş uyandırır. Kilit ekranındaki \"Ekranı açık tut\" düğmesi bunu o an için durdurur."
+                            Seg { options: [["10", "10 sn"], ["30", "30 sn"], ["60", "1 dk"], ["0", "Kapatma"]]; value: String(Store.s.lockOffAfter); onPicked: v => Store.s.lockOffAfter = parseInt(v) } }
                         Row2 { title: "Açılışta masaüstünü göster"; desc: "Kilit açılırken halkanın içinden masaüstü görünür. Kapalıyken kilit altında hiçbir şey çizilmez (daha sıkı, açılış sade)."
                             Toggle { checked: Store.s.lockReveal; onToggled: Store.s.lockReveal = !Store.s.lockReveal } }
                         Note { text: "Super + L kilitler. Müzik çalıyorsa (önce Cider, yoksa telefon) kapağı ve denetimleriyle görünür. Kilit ekranı açılamazsa ya da takılırsa yedek kilit (hyprlock) devreye girer; parola yanlış girildikten sonra F9 ile de yedeğe geçilebilir." }

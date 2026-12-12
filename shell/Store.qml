@@ -27,7 +27,7 @@ Singleton {
             property bool nightLight: false
             property bool weather: true
             property string lockNotes: "show"       // kilit ekranında bildirimler: show | hidden (içerik gizli) | none
-            property int lockOffSeconds: 5          // kilitliyken ekranın kapanma süresi (sn); 0: kapanmaz
+            property int lockOffAfter: 10           // kilitliyken ekranın kapanma süresi (sn); 0: kapanmaz
             property bool lockReveal: true          // kilit açılırken halkanın içinden masaüstü görünsün
             property bool gameAuto: true
             property bool mobile60hz: true

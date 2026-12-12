@@ -32,7 +32,9 @@ Açılış halkasının içinden masaüstünün görünmesi için Hyprland kilit
 
 - **Müzik:** önce çalan Cider, yoksa çalan telefon (KDE Connect), yoksa çalan herhangi bir oynatıcı. Kilit sırasında çalıp duraklatılan şarkı ekranda kalır. Kapak, bulanıklaştırılıp arka plan olur.
 - **Bildirimler:** asıl kabuk geçmişi oturumun geçici dizinine (`$XDG_RUNTIME_DIR/morningbliss-bildirimler.json`) yazar; kilit oradan okur. Yeni bildirim kapalı ekranı uyandırır. İçerik gizlenebilir ya da sütun kapatılabilir.
-- **Ekran:** kilitledikten sonra 5 sn boşta kalınca kapanır (ayarlanır). Bir tuş ya da fare uyandırır; uyandıran tuş parolaya yazılmaz.
+- **Ekran:** kilitledikten sonra 10 sn boşta kalınca kapanır (Ayarlar → Kilit ekranı). Bir tuş ya da fare uyandırır; uyandıran tuş parolaya yazılmaz.
+- **Ekranı açık tut:** parola alanının altındaki düğme. Açıkken kilit ekranı ekranı kapatmaz, boşta kalma servisi de kapatmaz (`hypr/bin/ekran-kapat.sh` işarete bakar). Seçim hatırlanır.
+- **Otomatik kilit:** 10 dakika kullanılmazsa `hypridle` kilitler.
 - **Açılış:** parola alanı onay işaretine dönüşür ve halka yayılır; sonra içerik savrulur ve örtü parola alanından büyüyen bir halkayla açılır.
 
 ## 4. Deneme oturumunda doğrulananlar
