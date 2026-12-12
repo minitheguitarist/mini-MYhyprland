@@ -39,6 +39,13 @@ hl.bind(key("left"), function() hl.dispatch(hl.dsp.focus({ workspace = ws.relati
 hl.bind(key("right"), function() hl.dispatch(hl.dsp.focus({ workspace = ws.relative(1) })) end, { description = "Sonraki alan" })
 
 -- Fare: Super + sol sürükle taşır, Super + sağ sürükle boyutlandırır
+-- Bir önceki çalışma alanına dön (iki alan arasında gidip gelir).
+local function previous() hl.dispatch(hl.dsp.focus({ workspace = "previous" })) end
+hl.bind(key("Tab"), previous, { description = "Son kullanılan alan" })
+hl.bind("ALT + Tab", previous, { description = "Son kullanılan alan" })
+-- Super basılıyken tekerlek: alanlar arasında gezin.
+hl.bind(key("mouse_down"), function() hl.dispatch(hl.dsp.focus({ workspace = ws.relative(1) })) end, { description = "Sonraki alan (tekerlek)" })
+hl.bind(key("mouse_up"), function() hl.dispatch(hl.dsp.focus({ workspace = ws.relative(-1) })) end, { description = "Önceki alan (tekerlek)" })
 hl.bind(key("mouse:272"), hl.dsp.window.drag(), { mouse = true })
 hl.bind(key("mouse:273"), hl.dsp.window.resize(), { mouse = true })
 
@@ -79,6 +86,15 @@ hl.bind("Print", hl.dsp.exec_cmd("grim - | wl-copy"), { description = "Ekran gö
 
 -- Kabuk
 hl.bind(key("D"), shell("toggle", "overview"), { description = "Genel bakış" })
+-- Dokunmatik yüzey: dört parmak yukarı = genel bakış (Super + D ile aynı). Hareket sürerken
+-- birden çok kez tetiklenirse tek sayılsın diye kısa bir bekleme var.
+local last_swipe = 0
+hl.gesture({ fingers = 4, direction = "up", action = function()
+    local now = os.time()
+    if now - last_swipe < 1 then return end
+    last_swipe = now
+    hl.exec_cmd(shell_cmd .. " ipc call mb toggle overview")
+end })
 hl.bind(key("N"), shell("toggle", "panel"), { description = "Kontrol paneli ve bildirimler" })
 hl.bind(key("I"), shell("settings", "gorunum"), { description = "Ayarlar" })
 hl.bind(key("ALT + D"), shell("settings", "profil"), { description = "Monitör profili" })
