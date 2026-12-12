@@ -20,7 +20,8 @@ Singleton {
         JsonAdapter {
             id: adapter
             property string barPosition: "top"        // top | left
-            property string wallpaperMode: "manual"   // animated | manual | auto
+            property string wallpaperSource: "skwd"   // skwd (skwd-wall çizer) | builtin (kabuğun prosedürel sahnesi)
+            property string wallpaperMode: "manual"   // animated | manual | auto (yalnız builtin)
             property bool followMouse: true
             property bool widgets: true
             property bool nightLight: false
@@ -38,6 +39,9 @@ Singleton {
     property string settingsSection: "gorunum"
     property bool dnd: false
     property bool gameMode: false
+    // skwd-wall kurulu mu (Logic.qml denetler). Kurulu değilse kaynak ne seçilirse seçilsin kabuk kendi sahnesini çizer.
+    property bool skwdAvailable: true
+    readonly property bool skwd: s.wallpaperSource === "skwd" && skwdAvailable
     property bool perfOverlay: false
     property string profile: "prizde"   // mobil | prizde | masa | cift (Logic.qml hesaplar)
     property int missed: 0            // rahatsız etme / oyun sırasında kaçan bildirim sayısı

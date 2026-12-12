@@ -61,6 +61,7 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Oturum
+hl.bind(key("W"), hl.dsp.exec_cmd("skwd-wall-v2"), { description = "Duvar kâğıdı seçici (skwd-wall)" })
 hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"), { description = "Kilitle" })
 hl.bind(key("SHIFT + Space"), hl.dsp.exec_cmd("hyprctl switchxkblayout current next"), { description = "Klavye düzeni" })
 hl.bind(key("SHIFT + R"), hl.dsp.reload_config(), { description = "Yapılandırmayı yeniden yükle" })

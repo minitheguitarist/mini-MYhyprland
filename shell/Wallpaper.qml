@@ -11,6 +11,7 @@ PanelWindow {
     id: root
     required property var modelData
     screen: modelData
+    visible: !Store.skwd   // skwd-wall seçiliyken arka planı o çizer
 
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "morningbliss-wallpaper"
@@ -18,7 +19,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: Tokens.color("surface.shell")
 
-    readonly property bool moving: Store.s.wallpaperMode === "animated" && !Store.gameMode
+    readonly property bool moving: visible && Store.s.wallpaperMode === "animated" && !Store.gameMode
         && !(Sys.onBattery && Store.s.mobileStillWallpaper)
     readonly property string scene: (Tokens.data.scene || "satin")
     readonly property var colors: Tokens.data.wallpaper || ({})

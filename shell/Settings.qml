@@ -20,7 +20,7 @@ Overlay {
         ["Super + Shift + I", "Bölme yönü"], ["Super + J / K", "Sonraki / önceki pencere"], ["Super + 1–9", "Çalışma alanı"],
         ["Super + ← / →", "Önceki / sonraki alan"], ["Super + Shift + 1–9", "Pencereyi taşı ve git"],
         ["Super + Alt + 1–9", "Pencereyi sessizce taşı"], ["Super + ↑ / ↓", "Parlaklık"], ["Super + Shift + ↑ / ↓", "Ses"],
-        ["Super + L", "Kilitle"], ["Super + N", "Kontrol paneli"], ["Super + A", "AI paneli (MY-DOT)"], ["Super + I", "Ayarlar"],
+        ["Super + L", "Kilitle"], ["Super + N", "Kontrol paneli"], ["Super + A", "AI paneli (MY-DOT)"], ["Super + I", "Ayarlar"], ["Super + W", "Duvar kâğıdı seçici"],
         ["Super + G", "Oyun modu"], ["Super + Shift + G", "Performans göstergesi"], ["Super + Shift + B", "Barı taşı"],
         ["Super + Shift + Space", "Klavye düzeni"], ["Super + Shift + E", "Güç menüsü"], ["Super + Alt + D", "Monitör profili"],
         ["Super + Shift + R", "Yapılandırmayı yenile"], ["Super + Ctrl + Shift + E", "Oturumu kapat (acil)"]
@@ -41,6 +41,20 @@ Overlay {
     }
     component H: Label { size: "xxl"; font.weight: Font.DemiBold; Layout.bottomMargin: 6 }
     component Sub: Label { size: "lg"; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+    component Btn: Rectangle {
+        id: btn
+        property string text: ""
+        property bool primary: false
+        signal clicked()
+        implicitWidth: bl.implicitWidth + 28; implicitHeight: 32; radius: 16
+        color: primary ? Tokens.color("accent.primary") : bh.hovered ? Tokens.color("surface.shellHover") : Tokens.color("surface.shellRaised")
+        border.width: primary ? 0 : 1; border.color: Tokens.color("border.subtle")
+        scale: bh.hovered ? 1.04 : 1
+        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 2.2 } }
+        Label { id: bl; anchors.centerIn: parent; text: btn.text; font.weight: Font.Medium; color: btn.primary ? Tokens.color("text.onAccent") : Tokens.color("text.primary") }
+        HoverHandler { id: bh; cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: btn.clicked() }
+    }
     component Note: Label { Layout.fillWidth: true; size: "xs"; tier: "tertiary"; wrapMode: Text.Wrap; maximumLineCount: 4 }
 
     Rectangle {
@@ -122,7 +136,12 @@ Overlay {
                     ColumnLayout {   // Duvar kâğıdı
                         spacing: 16
                         H { text: "Duvar kâğıdı" }
-                        Row2 { title: "Mod"; desc: "Hareketli: sahne çok yavaş akar (pilde ve oyunda durur). Güne göre: saat dilimine göre palet seçer."
+                        Row2 { title: "Kaynak"; desc: Store.skwdAvailable ? "skwd-wall: kendi görselleriniz, videolar ve canlı sahneler. Yerleşik: paletin çizilmiş sahnesi." : "skwd-wall kurulu değil; yerleşik sahne kullanılıyor."
+                            Seg { options: [["skwd", "skwd-wall"], ["builtin", "Yerleşik"]]; value: Store.skwd ? "skwd" : "builtin"; onPicked: v => Store.s.wallpaperSource = v } }
+                        Row2 { visible: Store.skwd; title: "Seçici"; desc: "Görsel, video ya da canlı sahne seçin. Kısayol: Super + W"
+                            Btn { text: "Rastgele"; onClicked: Store.run("skwd-helm random") }
+                            Btn { text: "Seçiciyi aç"; primary: true; onClicked: { Store.close(); Store.run("skwd-wall-v2"); } } }
+                        Row2 { visible: !Store.skwd; title: "Mod"; desc: "Hareketli: sahne çok yavaş akar (pilde ve oyunda durur). Güne göre: saat dilimine göre palet seçer."
                             Seg { options: [["animated", "Hareketli"], ["manual", "Elle"], ["auto", "Güne göre"]]; value: Store.s.wallpaperMode; onPicked: v => Store.s.wallpaperMode = v } }
                         GridLayout {
                             Layout.fillWidth: true
@@ -157,7 +176,7 @@ Overlay {
                                 }
                             }
                         }
-                        Note { text: "Palet değişince bar, paneller ve pencere kenarlıkları birlikte değişir. Güne göre modunda palet saat dilimine göre kendiliğinden seçilir." }
+                        Note { text: Store.skwd ? "Palet barın, panellerin ve pencere kenarlıklarının rengini belirler; görselden bağımsızdır. Paletlerin sahneleri skwd-wall kitaplığında \"Morning Bliss\" klasöründe durur." : "Palet değişince bar, paneller ve pencere kenarlıkları birlikte değişir. Güne göre modunda palet saat dilimine göre kendiliğinden seçilir." }
                     }
                     ColumnLayout {   // Profiller
                         spacing: 16

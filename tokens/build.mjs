@@ -295,10 +295,18 @@ const kdeglobals = [
   kdeGroup('Selection', 'accent.primary', 'accent.secondary'),
 ].join('\n');
 
+// Bütün paletlerin duvar kâğıdı renkleri: tools/duvar-uret.sh bunlardan PNG üretir (skwd-wall kitaplığı için).
+const wallpapers = order.flatMap((id) => SATURATIONS.map((sat) => ({
+  file: `${palettes[id].name} - ${sat === 'soft' ? 'yumusak' : 'canli'}`,
+  scene: palettes[id].scene,
+  colors: palettes[id].wallpaper[sat],
+})));
+
 const targets = [
   [join(root, 'hypr', 'generated', 'hyprlock-colors.conf'), lock],
   [join(root, 'generated', 'qt6ct-colors.conf'), qt6ct],
   [join(root, 'generated', 'kdeglobals'), kdeglobals],
+  [join(root, 'generated', 'wallpapers.json'), JSON.stringify(wallpapers, null, 2) + '\n'],
   [join(root, 'generated', 'active.json'), JSON.stringify(active, null, 2) + '\n'],
   [join(root, 'hypr', 'generated', 'tokens.lua'), lua],
   [join(root, 'shell', 'generated', 'tokens.json'), JSON.stringify(resolved, null, 2) + '\n'],

@@ -68,6 +68,17 @@ Scope {
             }
         }
     }
+    // ---------------- skwd-wall ----------------
+    // Canlı duvar kâğıdı oyun modunda ve (ayar açıksa) pilde dondurulur. Tam ekranda duraklatmayı skwd kendi yapar.
+    readonly property bool wallFreeze: Store.gameMode || (Sys.onBattery && Store.s.mobileStillWallpaper)
+    function syncWall() { if (Store.skwd) Store.run(wallFreeze ? "skwd-helm pause" : "skwd-helm resume"); }
+    onWallFreezeChanged: syncWall()
+    Process {
+        running: true
+        command: ["sh", "-c", "command -v skwd-helm >/dev/null && command -v skwd-wall-v2 >/dev/null && echo var"]
+        stdout: StdioCollector { onStreamFinished: { Store.skwdAvailable = text.trim() === "var"; if (root.wallFreeze) root.syncWall(); } }
+    }
+
     // MY-DOT'un yerel modeli çalışıyorsa VRAM'i oyunla paylaşır: kullanıcıya sor.
     Process {
         id: modelCheck
