@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morning Bliss — prototip</title>
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/wm.css">
+  <link rel="stylesheet" href="styles/apps.css">
+  <link rel="stylesheet" href="styles/shell.css">
+  <link rel="stylesheet" href="styles/overview.css">
+  <link rel="stylesheet" href="styles/lab.css">
+</head>
+<body>
+  <!-- Masaüstü sahnesi: katman sırası base.json içindeki layer.* belirteçlerinden gelir. -->
+  <div id="screen" class="screen">
+    <canvas id="wp-a" class="wallpaper" aria-hidden="true"></canvas>
+    <canvas id="wp-b" class="wallpaper" aria-hidden="true"></canvas>
+    <div id="wp-layers" class="wallpaper-layers" aria-hidden="true" hidden></div>
+    <div class="wallpaper-scrim" aria-hidden="true"></div>
+
+    <section id="widgets" class="widgets" aria-label="Masaüstü widget'ları" hidden></section>
+    <main id="workspaces" class="workspaces" aria-label="Çalışma alanı"></main>
+    <nav id="bar" class="bar" aria-label="Üst bar"></nav>
+
+    <aside id="ai" class="ai-panel" aria-label="AI paneli" hidden></aside>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <aside id="panel" class="cpanel" aria-label="Kontrol paneli" hidden></aside>
+    <div id="profile-menu" class="profile-menu" role="menu" aria-label="Ekran profili" hidden></div>
+    <div id="overview" class="overview" hidden></div>
+    <div id="spotlight" class="spotlight" hidden></div>
+    <div id="settings" class="settings" hidden></div>
+    <div id="osd" class="osd" role="status" hidden></div>
+    <div id="power" class="power" hidden></div>
+    <div id="perf" class="perf" aria-label="Performans göstergesi" hidden></div>
+    <div id="lock" class="lock" hidden></div>
+    <div id="filter-night" class="filter filter-night" aria-hidden="true"></div>
+    <div id="filter-dim" class="filter filter-dim" aria-hidden="true"></div>
+    <div id="help" class="help" hidden></div>
+  </div>
+
+  <!-- Tasarım laboratuvarı: masaüstünün parçası değil. -->
+  <aside id="lab" class="lab" aria-label="Tasarım laboratuvarı" hidden></aside>
+  <button id="lab-tab" class="lab-tab" aria-label="Tasarım laboratuvarını aç (F9)">LAB</button>
+
+  <script src="tokens.generated.js"></script>
+  <script src="scripts/core.js"></script>
+  <script src="scripts/icons.js"></script>
+  <script src="scripts/wallpaper.js"></script>
+  <script src="scripts/apps.js"></script>
+  <script src="scripts/wm.js"></script>
+  <script src="scripts/bar.js"></script>
+  <script src="scripts/panels.js"></script>
+  <script src="scripts/spotlight.js"></script>
+  <script src="scripts/widgets.js"></script>
+  <script src="scripts/overview.js"></script>
+  <script src="scripts/ai.js"></script>
+  <script src="scripts/game.js"></script>
+  <script src="scripts/settings.js"></script>
+  <script src="scripts/keys.js"></script>
+  <script src="scripts/lab.js"></script>
+  <script src="scripts/main.js"></script>
+</body>
+</html>

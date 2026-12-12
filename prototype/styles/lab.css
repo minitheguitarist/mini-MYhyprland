@@ -1,0 +1,72 @@
+/* Tasarım laboratuvarı — bilerek masaüstünden ayrışır: nötr gri, teknik yazı, kesikli çizgi, çizim-aracı sarısı.
+ * Renkler base.json içindeki lab.* belirteçlerinden gelir (paletten bağımsız). */
+
+.lab {
+  position: fixed; z-index: var(--layer-lab);
+  top: var(--space-3); right: var(--space-3); bottom: var(--space-3); width: var(--size-lab-width);
+  display: flex; flex-direction: column;
+  background: var(--lab-surface); color: var(--lab-text);
+  border: var(--size-hairline) dashed var(--lab-line); border-radius: var(--radius-chip);
+  font-family: var(--font-family-mono); font-size: var(--font-size-xs); line-height: var(--font-leading-tight);
+  box-shadow: 0 var(--shadow-panel-y) var(--shadow-panel-blur) var(--shadow-panel-spread) var(--fixed-black);
+  overflow: hidden;
+}
+.lab::before { content: ""; flex: none; height: var(--space-1); background: repeating-linear-gradient(-45deg, var(--lab-accent) 0 var(--space-2), var(--lab-surface) 0 var(--space-4)); }
+.lab-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: var(--space-3); border-bottom: var(--size-hairline) dashed var(--lab-line); }
+.lab-head div { display: flex; flex-direction: column; gap: calc(var(--space-1) / 2); }
+.lab-head b { font-size: var(--font-size-sm); text-transform: uppercase; letter-spacing: var(--font-tracking-caps); }
+.lab-head span { color: var(--lab-text-muted); }
+.lab-x { width: var(--space-6); height: var(--space-6); font-size: var(--font-size-lg); color: var(--lab-text-muted); border-radius: var(--radius-chip); }
+.lab-x:hover { background: var(--lab-surface-raised); color: var(--lab-text); }
+.lab-scroll { flex: 1; overflow: auto; padding: 0 var(--space-3) var(--space-3); scrollbar-width: thin; }
+.lab section { padding: var(--space-3) 0; border-bottom: var(--size-hairline) dashed var(--lab-line); display: flex; flex-direction: column; gap: var(--space-2); }
+.lab h4 { font-size: var(--font-size-micro); text-transform: uppercase; letter-spacing: var(--font-tracking-caps); color: var(--lab-accent); font-weight: var(--font-weight-semibold); }
+.lab-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.lab-label { color: var(--lab-text-muted); }
+.lab-note { color: var(--lab-text-muted); }
+.lab :focus-visible { outline-color: var(--lab-accent); }
+.lab button { border-radius: var(--radius-chip); }
+
+.lab-seg { display: flex; flex-wrap: wrap; gap: calc(var(--space-1) / 2); }
+.lab-seg button { padding: var(--space-1) var(--space-2); border: var(--size-hairline) solid var(--lab-line); color: var(--lab-text); }
+.lab-seg button:hover { background: var(--lab-surface-raised); }
+.lab-seg button[aria-pressed="true"] { background: var(--lab-accent); border-color: var(--lab-accent); color: var(--lab-on-accent); font-weight: var(--font-weight-semibold); }
+.lab-range { width: 100%; margin: 0; accent-color: var(--lab-accent); }
+.lab-out { color: var(--lab-text); }
+.lab-scale { display: flex; justify-content: space-between; }
+.lab-mini, .lab-hold { padding: 0 var(--space-1); border: var(--size-hairline) solid var(--lab-line); color: var(--lab-text); margin-top: var(--space-1); align-self: flex-start; }
+.lab-mini:hover, .lab-hold:hover { background: var(--lab-surface-raised); }
+.lab-hold { margin: 0; user-select: none; }
+
+.lab-pals { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); }
+.lab-pal { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1); border: var(--size-hairline) solid var(--lab-line); color: var(--lab-text); text-align: left; }
+.lab-pal span { width: var(--space-6); height: var(--space-4); border-radius: calc(var(--radius-chip) / 2); flex: none; }
+.lab-pal[aria-pressed="true"] { border-color: var(--lab-accent); box-shadow: inset 0 0 0 var(--size-hairline) var(--lab-accent); }
+.lab-swatches { display: flex; align-items: center; gap: var(--size-focus-ring); padding: var(--space-1); border: var(--size-hairline) dashed transparent; }
+.lab-swatches.is-current { border-color: var(--lab-line); }
+.lab-sw-label { width: calc(var(--space-7) + var(--space-2)); color: var(--lab-text-muted); }
+.lab-swatches i { width: var(--space-4); height: var(--space-4); border-radius: var(--size-focus-ring); }
+.lab-swatches b { width: var(--space-2); }
+
+.lab-spring { position: relative; height: var(--space-6); border: var(--size-hairline) dashed var(--lab-line); border-radius: var(--radius-pill); }
+.lab-spring-dot { position: absolute; top: 50%; left: var(--space-1); width: var(--space-4); height: var(--space-4); margin-top: calc(var(--space-4) / -2); border-radius: var(--radius-pill); background: var(--lab-accent); }
+.lab-btns { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.lab-btns button { padding: var(--space-1) var(--space-2); border: var(--size-hairline) solid var(--lab-line); color: var(--lab-text); }
+.lab-btns button:hover { background: var(--lab-surface-raised); }
+.lab-contrast { display: flex; justify-content: space-between; gap: var(--space-2); }
+.lab-contrast span { color: var(--lab-text-muted); }
+.lab-contrast b.is-bad { color: var(--lab-accent); }
+.lab-contrast b.is-bad::after { content: " !"; }
+.lab-export { border-bottom: 0 !important; }
+.lab-primary { width: 100%; padding: var(--space-2); background: var(--lab-accent); color: var(--lab-on-accent); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: var(--font-tracking-caps); }
+.lab-json { width: 100%; height: calc(var(--space-9) * 3); background: var(--lab-surface-raised); color: var(--lab-text); border: var(--size-hairline) solid var(--lab-line); font-family: var(--font-family-mono); font-size: var(--font-size-micro); padding: var(--space-2); resize: vertical; }
+
+.lab-tab {
+  position: fixed; z-index: var(--layer-lab); right: 0; bottom: var(--space-9);
+  writing-mode: vertical-rl; padding: var(--space-3) var(--space-1);
+  background: var(--lab-accent); color: var(--lab-on-accent);
+  font-family: var(--font-family-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); letter-spacing: var(--font-tracking-caps);
+  border-radius: var(--radius-chip) 0 0 var(--radius-chip);
+  opacity: 0.85;
+}
+.lab-tab:hover { opacity: 1; }

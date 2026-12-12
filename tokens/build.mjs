@@ -1,0 +1,167 @@
+#!/usr/bin/env node
+// Morning Bliss belirteç üreticisi (bağımlılıksız, Node 22).
+//
+//   node tokens/build.mjs
+//
+// tokens/base.json + tokens/palettes/*.json dosyalarını okur, doğrular,
+// "vivid" yamalarını "soft" setlerin üstüne birleştirir ve
+// prototype/tokens.generated.js dosyasını yazar (window.MB_TOKENS = {...}).
+// Prototip file:// ile açıldığı için JSON fetch edilemez; bu dosya o yüzden var.
+// İleride aynı birleştirilmiş veri QML, Hyprland, Kitty, Zed ve KDE üreticilerine de girdi olacak.
+
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const outFile = join(root, 'prototype', 'tokens.generated.js');
+
+const MODES = ['dark', 'light'];
+const SATURATIONS = ['soft', 'vivid'];
+const HEX = /^#([0-9A-F]{6}|[0-9A-F]{8})$/;
+
+const errors = [];
+const warnings = [];
+
+const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'));
+
+// ---- renk yardımcıları (kontrast raporu için) ----
+function rgb(hex) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function luminance(hex) {
+  const [r, g, b] = rgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+function checkColors(label, set) {
+  for (const [key, value] of Object.entries(set)) {
+    if (typeof value !== 'string' || !HEX.test(value)) {
+      errors.push(`${label}: "${key}" büyük harfli #RRGGBB ya da #RRGGBBAA olmalı (şu an: ${value})`);
+    }
+  }
+}
+
+// ---- base ----
+const base = await readJson(join(here, 'base.json'));
+for (const [key, value] of Object.entries(base)) {
+  if (!/^[a-z]+(\.[a-zA-Z0-9]+)+$/.test(key)) errors.push(`base.json: anahtar adı düz ve noktalı olmalı: "${key}"`);
+  if (typeof value === 'object') errors.push(`base.json: "${key}" iç içe nesne olamaz`);
+}
+
+// ---- paletler ----
+const files = (await readdir(join(here, 'palettes'))).filter((f) => f.endsWith('.json')).sort();
+const palettes = {};
+let referenceKeys = null;
+let referenceWallpaperKeys = null;
+
+for (const file of files) {
+  const p = await readJson(join(here, 'palettes', file));
+  const label = `palettes/${file}`;
+  if (p.id + '.json' !== file) errors.push(`${label}: "id" dosya adıyla aynı olmalı`);
+  for (const field of ['id', 'name', 'description', 'scene', 'autoHours', 'wallpaper', 'modes']) {
+    if (!(field in p)) errors.push(`${label}: "${field}" eksik`);
+  }
+
+  // duvar kâğıdı: soft tam set, vivid yalnız değişen anahtarlar
+  const wpSoft = p.wallpaper.soft;
+  checkColors(`${label} wallpaper.soft`, wpSoft);
+  checkColors(`${label} wallpaper.vivid`, p.wallpaper.vivid);
+  const wpKeys = Object.keys(wpSoft).sort().join(',');
+  if (referenceWallpaperKeys && wpKeys !== referenceWallpaperKeys) errors.push(`${label}: duvar kâğıdı anahtarları diğer paletlerle aynı değil`);
+  referenceWallpaperKeys ||= wpKeys;
+  for (const k of Object.keys(p.wallpaper.vivid)) if (!(k in wpSoft)) errors.push(`${label}: wallpaper.vivid "${k}" soft sette yok`);
+
+  const wallpaper = {
+    soft: { ...wpSoft },
+    vivid: { ...wpSoft, ...p.wallpaper.vivid },
+  };
+
+  const sets = {};
+  for (const mode of MODES) {
+    const m = p.modes[mode];
+    if (!m) { errors.push(`${label}: "${mode}" modu eksik`); continue; }
+    checkColors(`${label} ${mode}.soft`, m.soft);
+    checkColors(`${label} ${mode}.vivid`, m.vivid || {});
+    const keys = Object.keys(m.soft).sort().join(',');
+    if (referenceKeys && keys !== referenceKeys) {
+      const a = new Set(referenceKeys.split(','));
+      const b = new Set(Object.keys(m.soft));
+      const missing = [...a].filter((k) => !b.has(k));
+      const extra = [...b].filter((k) => !a.has(k));
+      errors.push(`${label} ${mode}.soft: anahtarlar farklı. eksik: [${missing}] fazla: [${extra}]`);
+    }
+    referenceKeys ||= keys;
+    for (const k of Object.keys(m.vivid || {})) if (!(k in m.soft)) errors.push(`${label} ${mode}.vivid: "${k}" soft sette yok`);
+
+    sets[mode] = {};
+    for (const sat of SATURATIONS) {
+      sets[mode][sat] = sat === 'soft' ? { ...m.soft } : { ...m.soft, ...(m.vivid || {}) };
+    }
+  }
+
+  palettes[p.id] = {
+    id: p.id,
+    name: p.name,
+    description: p.description,
+    scene: p.scene,
+    autoHours: p.autoHours,
+    wallpaper,
+    sets,
+  };
+}
+
+// ---- kontrast raporu ----
+const report = [];
+for (const p of Object.values(palettes)) {
+  for (const mode of MODES) {
+    for (const sat of SATURATIONS) {
+      const s = p.sets[mode]?.[sat];
+      if (!s) continue;
+      for (const surface of ['surface.shell', 'surface.base', 'surface.raised']) {
+        for (const text of ['text.primary', 'text.secondary', 'text.tertiary', 'accent.ink']) {
+          const c = contrast(s[text], s[surface]);
+          const min = 4.5;
+          if (c < min) warnings.push(`${p.id} ${mode}/${sat}: ${text} / ${surface} = ${c.toFixed(2)} (< ${min})`);
+        }
+      }
+      const onAccent = contrast(s['text.onAccent'], s['accent.primary']);
+      if (onAccent < 4.5) warnings.push(`${p.id} ${mode}/${sat}: text.onAccent / accent.primary = ${onAccent.toFixed(2)}`);
+      report.push(
+        `${p.id.padEnd(7)} ${mode.padEnd(5)} ${sat.padEnd(5)}  ` +
+        `primary/shell ${contrast(s['text.primary'], s['surface.shell']).toFixed(1).padStart(5)}  ` +
+        `secondary/base ${contrast(s['text.secondary'], s['surface.base']).toFixed(1).padStart(5)}  ` +
+        `tertiary/base ${contrast(s['text.tertiary'], s['surface.base']).toFixed(1).padStart(5)}`
+      );
+    }
+  }
+}
+
+if (errors.length) {
+  console.error('Belirteç hataları:\n  ' + errors.join('\n  '));
+  process.exit(1);
+}
+
+const order = Object.values(palettes)
+  .sort((a, b) => a.autoHours.from - b.autoHours.from)
+  .map((p) => p.id);
+
+const data = { base, order, palettes };
+const banner = `// OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.json, üretici: node tokens/build.mjs\n`;
+await writeFile(outFile, banner + 'window.MB_TOKENS = ' + JSON.stringify(data, null, 2) + ';\n');
+
+console.log(`Yazıldı: ${outFile}`);
+console.log(`Paletler: ${order.join(', ')}  ·  ${Object.keys(base).length} temel belirteç  ·  ${referenceKeys.split(',').length} renk anahtarı/set`);
+console.log('\nKontrast (WCAG oranı):');
+console.log('  ' + report.join('\n  '));
+if (warnings.length) console.log('\nUyarılar:\n  ' + warnings.join('\n  '));
+else console.log('\nUyarı yok: bütün metin kademeleri 4.5:1 üstünde.');
