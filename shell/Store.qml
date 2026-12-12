@@ -39,6 +39,7 @@ Singleton {
     property string settingsSection: "gorunum"
     property bool dnd: false
     property bool gameMode: false
+    property string panelSection: ""  // kontrol panelinde açık liste: "", wifi, bt
     property real mediaAnchor: 0      // müzik kartının açılacağı konum (bar çipinin başı)
     // skwd-wall kurulu mu (Logic.qml denetler). Kurulu değilse kaynak ne seçilirse seçilsin kabuk kendi sahnesini çizer.
     property bool skwdAvailable: true

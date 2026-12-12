@@ -23,6 +23,7 @@ ShellRoot {
     IpcHandler {
         target: "mb"
         function toggle(name: string): void { Store.toggle(name); }
+        function panel(section: string): void { Store.panelSection = section; Store.open = "panel"; }
         function close(): void { Store.close(); }
         function settings(section: string): void { Store.settingsSection = section; Store.open = "settings"; }
         function bar(): void { Store.s.barPosition = Store.s.barPosition === "top" ? "left" : "top"; }

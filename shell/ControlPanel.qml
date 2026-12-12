@@ -9,7 +9,7 @@ import qs.ui
 Overlay {
     id: root
     name: "panel"
-    onShownChanged: if (shown) { Sys.refresh(); Store.missed = 0; }
+    onShownChanged: { if (shown) { Sys.refresh(); Store.missed = 0; } else { Store.panelSection = ""; askFor = ""; if (bt && ownScan) bt.discovering = false; ownScan = false; } }
 
     readonly property var wifiDevice: {
         for (const d of Networking.devices.values) if (d.type === DeviceType.Wifi) return d;
@@ -20,6 +20,23 @@ Overlay {
         for (const n of wifiDevice.networks.values) if (n.connected) return n.name;
         return "";
     }
+    property bool ownScan: false    // aramayı bu panel başlattıysa kapanırken durdurur
+    property string askFor: ""      // şifre sorulan ağın adı
+    // Ağlar: bağlı olan en üstte, sonra kayıtlılar, sonra sinyal gücüne göre. Aynı ad bir kez.
+    readonly property var wifiList: {
+        if (!wifiDevice) return [];
+        const seen = {}, out = [];
+        const all = wifiDevice.networks.values.slice().sort((a, b) =>
+            (b.connected - a.connected) || (b.known - a.known) || (b.signalStrength - a.signalStrength));
+        for (const n of all) { if (!n.name || seen[n.name]) continue; seen[n.name] = true; out.push(n); }
+        return out.slice(0, 8);
+    }
+    // Aygıtlar: bağlı, eşleşmiş, sonra yeni bulunanlar (adı olanlar).
+    readonly property var btList: Bluetooth.devices.values.slice()
+        .filter(d => d.paired || d.connected || (d.name && d.name !== d.address))
+        .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired)).slice(0, 8)
+    // Ağ taraması yalnız liste açıkken çalışır.
+    Binding { target: root.wifiDevice; property: "scannerEnabled"; value: root.shown && Store.panelSection === "wifi"; when: root.wifiDevice !== null }
     readonly property var bt: Bluetooth.defaultAdapter
     readonly property string btName: {
         for (const d of Bluetooth.devices.values) if (d.connected) return d.name;
@@ -58,19 +75,24 @@ Overlay {
                 GridLayout {
                     Layout.fillWidth: true
                     columns: 2; rowSpacing: 8; columnSpacing: 8
+                    // Karoya tıklamak listeyi açar; içindeki yuvarlak ikona tıklamak açıp kapatır.
                     Tile {
                         Layout.fillWidth: true
+                        split: true
                         icon: Networking.wifiEnabled ? "wifi" : "wifiOff"; title: "Wi-Fi"
                         subtitle: !Networking.wifiEnabled ? "Kapalı" : root.wifiName || "Bağlı değil"
                         active: Networking.wifiEnabled
-                        onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+                        onIconClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+                        onClicked: Store.panelSection = Store.panelSection === "wifi" ? "" : "wifi"
                     }
                     Tile {
                         Layout.fillWidth: true
+                        split: true
                         icon: "bluetooth"; title: "Bluetooth"
                         subtitle: !root.bt ? "Yok" : !root.bt.enabled ? "Kapalı" : root.btName || "Açık"
                         active: root.bt !== null && root.bt.enabled
-                        onClicked: if (root.bt) root.bt.enabled = !root.bt.enabled
+                        onIconClicked: if (root.bt) root.bt.enabled = !root.bt.enabled
+                        onClicked: Store.panelSection = Store.panelSection === "bt" ? "" : "bt"
                     }
                     Tile {
                         Layout.fillWidth: true
@@ -88,6 +110,129 @@ Overlay {
                     }
                 }
 
+                // ---- Wi-Fi ağları ----
+                Rectangle {
+                    Layout.fillWidth: true
+                    visible: Store.panelSection === "wifi"
+                    implicitHeight: wifiCol.implicitHeight + 12
+                    radius: Tokens.base("radius.card", 16)
+                    color: Tokens.color("surface.shellRaised")
+                    ColumnLayout {
+                        id: wifiCol
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+                        spacing: 2
+                        Label { text: "Wi-Fi ağları"; size: "micro"; caps: true; tier: "tertiary"; Layout.leftMargin: 10; Layout.topMargin: 4 }
+                        Label { visible: !Networking.wifiEnabled; text: "Wi-Fi kapalı."; tier: "secondary"; Layout.margins: 10 }
+                        Label { visible: Networking.wifiEnabled && root.wifiList.length === 0; text: "Ağ aranıyor…"; tier: "secondary"; Layout.margins: 10 }
+                        Repeater {
+                            model: Networking.wifiEnabled ? root.wifiList : []
+                            ColumnLayout {
+                                id: wn
+                                required property var modelData
+                                readonly property bool open: /open|none/i.test(WifiSecurityType.toString(modelData.security))
+                                readonly property bool asking: root.askFor === modelData.name
+                                Layout.fillWidth: true; spacing: 2
+                                Rectangle {
+                                    Layout.fillWidth: true; implicitHeight: 36; radius: 10
+                                    color: wnh.hovered ? Tokens.color("surface.shellHover") : "transparent"
+                                    RowLayout {
+                                        anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10; spacing: 8
+                                        Icon { name: "wifi"; size: 16; tone: Tokens.color("accent.tertiary"); opacity: 0.45 + 0.55 * Math.min(1, wn.modelData.signalStrength) }
+                                        Label { Layout.fillWidth: true; text: wn.modelData.name; font.weight: wn.modelData.connected ? Font.DemiBold : Font.Normal
+                                                tier: wn.modelData.connected ? "primary" : "secondary" }
+                                        Label { visible: wn.modelData.stateChanging; text: "Bağlanıyor…"; size: "micro"; tier: "tertiary" }
+                                        Label { visible: !wn.modelData.connected && !wn.modelData.stateChanging; size: "micro"; tier: "tertiary"
+                                                text: wn.modelData.known ? "Kayıtlı" : wn.open ? "Açık ağ" : "Şifreli" }
+                                        Icon { name: "lock"; size: 14; visible: !wn.open && !wn.modelData.known && !wn.modelData.connected; line: Tokens.color("text.tertiary") }
+                                        Icon { name: "check"; size: 16; visible: wn.modelData.connected; line: Tokens.color("accent.primary") }
+                                    }
+                                    HoverHandler { id: wnh; cursorShape: Qt.PointingHandCursor }
+                                    TapHandler { onTapped: {
+                                        if (wn.modelData.connected) { wn.modelData.disconnect(); return; }
+                                        if (wn.modelData.known || wn.open) { root.askFor = ""; wn.modelData.connect(); return; }
+                                        root.askFor = wn.asking ? "" : wn.modelData.name;
+                                    } }
+                                }
+                                // şifre: yalnız kayıtlı olmayan şifreli ağda
+                                RowLayout {
+                                    visible: wn.asking
+                                    Layout.fillWidth: true; Layout.leftMargin: 10; Layout.rightMargin: 6; Layout.bottomMargin: 6; spacing: 8
+                                    Rectangle {
+                                        Layout.fillWidth: true; implicitHeight: 34; radius: 10
+                                        color: Tokens.color("surface.shell"); border.width: 1; border.color: psk.activeFocus ? Tokens.color("focus.ring") : Tokens.color("border.subtle")
+                                        TextInput {
+                                            id: psk
+                                            anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
+                                            verticalAlignment: TextInput.AlignVCenter
+                                            echoMode: TextInput.Password
+                                            color: Tokens.color("text.primary"); font.family: Tokens.fontSans; font.pixelSize: Tokens.base("font.size.sm", 12.5)
+                                            clip: true
+                                            onVisibleChanged: if (visible) { text = ""; forceActiveFocus(); }
+                                            onAccepted: if (text.length >= 8) { wn.modelData.connectWithPsk(text); text = ""; root.askFor = ""; }
+                                            Keys.onEscapePressed: root.askFor = ""
+                                        }
+                                        Label { anchors.verticalCenter: parent.verticalCenter; x: 10; visible: psk.text === ""; text: "Ağ şifresi"; tier: "tertiary" }
+                                    }
+                                    Tile { implicitWidth: 34; implicitHeight: 34; icon: "arrowRight"; active: psk.text.length >= 8
+                                           onClicked: if (psk.text.length >= 8) { wn.modelData.connectWithPsk(psk.text); psk.text = ""; root.askFor = ""; } }
+                                }
+                            }
+                        }
+                    }
+                }
+                // ---- Bluetooth aygıtları ----
+                Rectangle {
+                    Layout.fillWidth: true
+                    visible: Store.panelSection === "bt"
+                    implicitHeight: btCol.implicitHeight + 12
+                    radius: Tokens.base("radius.card", 16)
+                    color: Tokens.color("surface.shellRaised")
+                    ColumnLayout {
+                        id: btCol
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+                        spacing: 2
+                        RowLayout {
+                            Layout.fillWidth: true; Layout.leftMargin: 10; Layout.rightMargin: 4; Layout.topMargin: 2
+                            Label { Layout.fillWidth: true; text: "Bluetooth aygıtları"; size: "micro"; caps: true; tier: "tertiary" }
+                            Rectangle {
+                                visible: root.bt !== null && root.bt.enabled
+                                implicitWidth: scanL.implicitWidth + 18; implicitHeight: 24; radius: 12
+                                color: root.bt && root.bt.discovering ? Tokens.color("accent.primary") : sch.hovered ? Tokens.color("surface.overlay") : Tokens.color("surface.shellHover")
+                                Label { id: scanL; anchors.centerIn: parent; size: "micro"; font.weight: Font.Medium
+                                        text: root.bt && root.bt.discovering ? "Aranıyor…" : "Yeni aygıt ara"
+                                        color: root.bt && root.bt.discovering ? Tokens.color("text.onAccent") : Tokens.color("text.primary") }
+                                HoverHandler { id: sch; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: if (root.bt) { root.ownScan = !root.bt.discovering; root.bt.discovering = !root.bt.discovering; } }
+                            }
+                        }
+                        Label { visible: !root.bt || !root.bt.enabled; text: root.bt ? "Bluetooth kapalı." : "Bluetooth yok."; tier: "secondary"; Layout.margins: 10 }
+                        Label { visible: root.bt !== null && root.bt.enabled && root.btList.length === 0; text: "Eşleşmiş aygıt yok."; tier: "secondary"; Layout.margins: 10 }
+                        Repeater {
+                            model: root.bt && root.bt.enabled ? root.btList : []
+                            Rectangle {
+                                id: bd
+                                required property var modelData
+                                Layout.fillWidth: true; implicitHeight: 36; radius: 10
+                                color: bdh.hovered ? Tokens.color("surface.shellHover") : "transparent"
+                                RowLayout {
+                                    anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10; spacing: 8
+                                    Icon { name: "bluetooth"; size: 16; tone: Tokens.color("accent.secondary") }
+                                    Label { Layout.fillWidth: true; text: bd.modelData.name || bd.modelData.deviceName || bd.modelData.address
+                                            font.weight: bd.modelData.connected ? Font.DemiBold : Font.Normal; tier: bd.modelData.connected ? "primary" : "secondary" }
+                                    Label { visible: bd.modelData.connected && bd.modelData.batteryAvailable; text: "%" + Math.round(bd.modelData.battery * 100); size: "micro"; numeric: true; tier: "tertiary" }
+                                    Label { visible: !bd.modelData.connected; size: "micro"; tier: "tertiary"
+                                            text: bd.modelData.pairing ? "Eşleşiyor…" : bd.modelData.paired ? "Eşleşmiş" : "Eşleştir" }
+                                    Icon { name: "check"; size: 16; visible: bd.modelData.connected; line: Tokens.color("accent.primary") }
+                                }
+                                HoverHandler { id: bdh; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: {
+                                    const d = bd.modelData;
+                                    if (d.connected) d.disconnect(); else if (d.paired) d.connect(); else d.pair();
+                                } }
+                            }
+                        }
+                    }
+                }
                 // ses: kaydırıcı + çıkış aygıtı seçimi
                 RowLayout {
                     Layout.fillWidth: true; spacing: 8
