@@ -21,9 +21,12 @@ Singleton {
     function drop(n) { popups = popups.filter(p => p !== n); }
     function clearHistory() { history = []; Store.missed = 0; }
 
-    // Kabuğun kendi bildirimi (oyun modu özeti vb.).
-    function local(summary, body) {
-        Quickshell.execDetached(["notify-send", "-a", "Morning Bliss", summary, body || ""]);
+    // Kabuğun kendi bildirimi (oyun modu özeti, MY-DOT sorusu). force: sessizliği deler.
+    function show(summary, body, actions, force) {
+        const n = { appName: "Morning Bliss", summary: summary, body: body || "", actions: actions || [], expireTimeout: force ? 12000 : 0, image: "", appIcon: "", urgency: 1 };
+        history = [{ app: n.appName, summary: summary, body: n.body, time: new Date(), icon: "" }].concat(history).slice(0, 50);
+        if (quiet && !force) { Store.missed += 1; return; }
+        popups = [n].concat(popups).slice(0, 3);
     }
 
     NotificationServer {

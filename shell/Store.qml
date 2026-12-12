@@ -38,6 +38,7 @@ Singleton {
     property bool dnd: false
     property bool gameMode: false
     property bool perfOverlay: false
+    property string profile: "prizde"   // mobil | prizde | masa | cift (Logic.qml hesaplar)
     property int missed: 0            // rahatsız etme / oyun sırasında kaçan bildirim sayısı
 
     function toggle(name) { open = (open === name) ? "" : name; }

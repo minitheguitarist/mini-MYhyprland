@@ -7,7 +7,7 @@ kok="$(cd "$(dirname "$0")/.." && pwd)"
 [ -n "${WAYLAND_DISPLAY:-}" ] || { echo "Bu betik bir Wayland oturumunun içinde çalışır." >&2; exit 1; }
 node "$kok/tokens/build.mjs" >/dev/null
 once="$(ls "$XDG_RUNTIME_DIR/hypr" 2>/dev/null || true)"
-MB_NO_AUTOSTART=1 Hyprland --config "$kok/hypr/hyprland.lua" &
+MB_NO_AUTOSTART=1 MB_SHELL="quickshell --path $kok/shell" Hyprland --config "$kok/hypr/hyprland.lua" &
 hypr=$!
 trap 'kill $hypr 2>/dev/null || true' EXIT
 # İç içe oturumun soketini bekle, kabuğu onun içinde başlat.

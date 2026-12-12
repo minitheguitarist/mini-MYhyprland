@@ -7,12 +7,17 @@ import Quickshell.Io
 
 ShellRoot {
     Variants { model: Quickshell.screens; Wallpaper {} }
+    Variants { model: Quickshell.screens; Widgets {} }
     Variants { model: Quickshell.screens; Bar {} }
+    Logic {}
     Osd {}
     NotificationPopups {}
     ControlPanel {}
     Spotlight {}
     PowerMenu {}
+    Overview {}
+    PerfOverlay {}
+    Settings {}
 
     IpcHandler {
         target: "mb"
@@ -21,7 +26,8 @@ ShellRoot {
         function settings(section: string): void { Store.settingsSection = section; Store.open = "settings"; }
         function bar(): void { Store.s.barPosition = Store.s.barPosition === "top" ? "left" : "top"; }
         function brightness(step: string): void { Sys.setBrightness(Sys.brightness + parseFloat(step)); }
-        function notifytest(): void { Notifs.popups = [{ appName: "Deneme", summary: "Morning Bliss", body: "Bildirim kartı sağ üstten kayarak gelir.", actions: [], expireTimeout: 0, image: "", appIcon: "" }].concat(Notifs.popups).slice(0, 3); }
+        function notifytest(): void { Notifs.show("Deneme bildirimi", "Bildirim kartı sağ üstten kayarak gelir.", [{ text: "Tamam", invoke: () => {} }]); }
+        function gameauto(state: string): void { if (Store.s.gameAuto) Store.gameMode = state === "on"; }
         function dnd(): void { Store.dnd = !Store.dnd; }
         function perf(): void { Store.perfOverlay = !Store.perfOverlay; }
         function game(state: string): void { Store.gameMode = state === "toggle" ? !Store.gameMode : state === "on"; }

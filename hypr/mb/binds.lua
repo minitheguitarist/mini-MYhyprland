@@ -7,9 +7,10 @@ local files = "dolphin"
 
 local function key(combo) return mod .. " + " .. combo end
 
---- Kabuk henüz bu eylemi karşılamıyorsa kullanıcıya söyle (4.2'de kabuğa bağlanacak).
-local function soon(what)
-    return function() hl.notification.create({ text = what .. ": kabukla birlikte gelecek (4.2)", timeout = 2500 }) end
+--- Kabuğa komut (shell/shell.qml içindeki IpcHandler "mb").
+local shell_cmd = os.getenv("MB_SHELL") or "qs -c morningbliss"
+local function shell(fn, arg)
+    return hl.dsp.exec_cmd(shell_cmd .. " ipc call mb " .. fn .. (arg and (" " .. arg) or ""))
 end
 
 -- Uygulamalar ve pencere
@@ -41,40 +42,51 @@ hl.bind(key("right"), function() hl.dispatch(hl.dsp.focus({ workspace = ws.relat
 hl.bind(key("mouse:272"), hl.dsp.window.drag(), { mouse = true })
 hl.bind(key("mouse:273"), hl.dsp.window.resize(), { mouse = true })
 
--- Parlaklık ve ses
-local function media(combo, cmd, desc)
-    hl.bind(combo, hl.dsp.exec_cmd(cmd), { locked = true, repeating = true, description = desc })
+-- Parlaklık ve ses (parlaklık kabuktan geçer ki OSD görünsün)
+local function media(combo, dispatcher, desc)
+    hl.bind(combo, dispatcher, { locked = true, repeating = true, description = desc })
 end
-media(key("up"), "brightnessctl -e4 -n2 set 5%+", "Parlaklık artır")
-media(key("down"), "brightnessctl -e4 -n2 set 5%-", "Parlaklık azalt")
-media(key("SHIFT + up"), "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", "Ses artır")
-media(key("SHIFT + down"), "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", "Ses azalt")
-media("XF86MonBrightnessUp", "brightnessctl -e4 -n2 set 5%+", "Parlaklık artır")
-media("XF86MonBrightnessDown", "brightnessctl -e4 -n2 set 5%-", "Parlaklık azalt")
-media("XF86AudioRaiseVolume", "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", "Ses artır")
-media("XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", "Ses azalt")
-media("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "Sesi kapat")
-media("XF86AudioMicMute", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", "Mikrofonu kapat")
+media(key("up"), shell("brightness", "0.05"), "Parlaklık artır")
+media(key("down"), shell("brightness", "-0.05"), "Parlaklık azalt")
+media("XF86MonBrightnessUp", shell("brightness", "0.05"), "Parlaklık artır")
+media("XF86MonBrightnessDown", shell("brightness", "-0.05"), "Parlaklık azalt")
+media(key("SHIFT + up"), hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), "Ses artır")
+media(key("SHIFT + down"), hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), "Ses azalt")
+media("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), "Ses artır")
+media("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), "Ses azalt")
+media("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), "Sesi kapat")
+media("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), "Mikrofonu kapat")
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Oturum
-hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"), { description = "Kilitle" }) -- kabuğun kilit ekranı gelene kadar
+hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"), { description = "Kilitle" })
 hl.bind(key("SHIFT + Space"), hl.dsp.exec_cmd("hyprctl switchxkblayout current next"), { description = "Klavye düzeni" })
 hl.bind(key("SHIFT + R"), hl.dsp.reload_config(), { description = "Yapılandırmayı yeniden yükle" })
 
--- Kabuk eylemleri (4.2'de gerçek karşılıklarına bağlanacak)
-hl.bind(key("D"), soon("Genel bakış"), { description = "Genel bakış" })
-hl.bind(key("N"), soon("Kontrol paneli"), { description = "Kontrol paneli ve bildirimler" })
-hl.bind(key("A"), soon("AI paneli"), { description = "AI paneli" })
-hl.bind(key("I"), soon("Ayarlar"), { description = "Ayarlar" })
-hl.bind(key("G"), soon("Oyun modu"), { description = "Oyun modu" })
-hl.bind(key("SHIFT + G"), soon("Performans göstergesi"), { description = "Performans göstergesi" })
-hl.bind(key("SHIFT + B"), soon("Bar konumu"), { description = "Barı üst / sol taşı" })
--- Güç menüsü kabukla gelene kadar: oturumu kapatır (giriş ekranına döner).
-hl.bind(key("SHIFT + E"), hl.dsp.exec_cmd("uwsm stop || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Oturumu kapat" })
-hl.bind(key("ALT + D"), soon("Monitör profili"), { description = "Monitör profili menüsü" })
-hl.bind(key("slash"), soon("Kısayol yardımı"), { description = "Kısayol yardımı" })
+-- Kabuk
+hl.bind(key("D"), shell("toggle", "overview"), { description = "Genel bakış" })
+hl.bind(key("N"), shell("toggle", "panel"), { description = "Kontrol paneli ve bildirimler" })
+hl.bind(key("I"), shell("settings", "gorunum"), { description = "Ayarlar" })
+hl.bind(key("ALT + D"), shell("settings", "profil"), { description = "Monitör profili" })
+hl.bind(key("slash"), shell("settings", "kisayol"), { description = "Kısayol yardımı" })
+hl.bind(key("G"), shell("game", "toggle"), { description = "Oyun modu" })
+hl.bind(key("SHIFT + G"), shell("perf"), { description = "Performans göstergesi" })
+hl.bind(key("SHIFT + B"), shell("bar"), { description = "Barı üst / sol taşı" })
+hl.bind(key("SHIFT + E"), shell("toggle", "power"), { description = "Güç menüsü" })
+-- Kabuk yanıt vermezse oturumdan çıkış yolu her zaman kalsın.
+hl.bind(key("CTRL + SHIFT + E"), hl.dsp.exec_cmd("uwsm stop || hyprctl dispatch 'hl.dsp.exit()'"), { description = "Oturumu kapat (acil)" })
 -- Super'e tek basıp bırakma: Spotlight
-hl.bind(mod .. " + Super_L", soon("Spotlight"), { release = true, description = "Spotlight" })
+hl.bind(mod .. " + Super_L", shell("toggle", "spotlight"), { release = true, description = "Spotlight" })
+
+-- AI paneli: MY-DOT penceresi özel bir alanda durur; kısayol onu gösterir / gizler. Çalışmıyorsa başlatır.
+hl.bind(key("A"), function()
+    local found = false
+    for _, w in ipairs(hl.get_windows()) do
+        local class = (w.class or ""):lower()
+        if class:find("my-dot", 1, true) or class:find("mydot", 1, true) then found = true end
+    end
+    if not found then hl.exec_cmd("my-dot") end
+    hl.dispatch(hl.dsp.workspace.toggle_special("ai"))
+end, { description = "AI paneli (MY-DOT)" })

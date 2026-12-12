@@ -1,0 +1,217 @@
+// Ayar ekranı: görünüm, duvar kâğıdı, profiller (mobil anahtarları), oyun modu, kısayollar.
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import qs.ui
+
+Overlay {
+    id: root
+    name: "settings"
+    scrim: "#8C000000"
+
+    readonly property var sections: [
+        ["gorunum", "contrast", "Görünüm"], ["duvar", "image", "Duvar kâğıdı"], ["profil", "laptop", "Profiller"],
+        ["oyun", "gamepad", "Oyun modu"], ["kisayol", "keyboard", "Kısayollar"]
+    ]
+    readonly property var active: Tokens.data.active || ({})
+    readonly property var keys: [
+        ["Super", "Spotlight"], ["Super + D", "Genel bakış"], ["Super + Enter", "Terminal"], ["Super + E", "Dosya yöneticisi"],
+        ["Super + Q", "Pencereyi kapat"], ["Super + F", "Tam ekran"], ["Super + Space", "Yüzen / döşeme"],
+        ["Super + Shift + I", "Bölme yönü"], ["Super + J / K", "Sonraki / önceki pencere"], ["Super + 1–9", "Çalışma alanı"],
+        ["Super + ← / →", "Önceki / sonraki alan"], ["Super + Shift + 1–9", "Pencereyi taşı ve git"],
+        ["Super + Alt + 1–9", "Pencereyi sessizce taşı"], ["Super + ↑ / ↓", "Parlaklık"], ["Super + Shift + ↑ / ↓", "Ses"],
+        ["Super + L", "Kilitle"], ["Super + N", "Kontrol paneli"], ["Super + A", "AI paneli (MY-DOT)"], ["Super + I", "Ayarlar"],
+        ["Super + G", "Oyun modu"], ["Super + Shift + G", "Performans göstergesi"], ["Super + Shift + B", "Barı taşı"],
+        ["Super + Shift + Space", "Klavye düzeni"], ["Super + Shift + E", "Güç menüsü"], ["Super + Alt + D", "Monitör profili"],
+        ["Super + Shift + R", "Yapılandırmayı yenile"], ["Super + Ctrl + Shift + E", "Oturumu kapat (acil)"]
+    ]
+
+    component Row2: RowLayout {
+        property string title: ""
+        property string desc: ""
+        default property alias control: slot.data
+        Layout.fillWidth: true
+        spacing: 16
+        ColumnLayout {
+            Layout.fillWidth: true; spacing: 1
+            Label { Layout.fillWidth: true; text: parent.parent.title; size: "md"; font.weight: Font.Medium }
+            Label { Layout.fillWidth: true; visible: text !== ""; text: parent.parent.desc; size: "xs"; tier: "tertiary"; wrapMode: Text.Wrap; maximumLineCount: 3 }
+        }
+        RowLayout { id: slot; spacing: 8 }
+    }
+    component H: Label { size: "xxl"; font.weight: Font.DemiBold; Layout.bottomMargin: 6 }
+    component Sub: Label { size: "lg"; font.weight: Font.DemiBold; Layout.topMargin: 10 }
+    component Note: Label { Layout.fillWidth: true; size: "xs"; tier: "tertiary"; wrapMode: Text.Wrap; maximumLineCount: 4 }
+
+    Rectangle {
+        id: sheet
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, Tokens.base("size.settings.width", 920))
+        height: Math.min(parent.height - 48, Tokens.base("size.settings.height", 620))
+        radius: Tokens.base("radius.panel", 22)
+        color: Tokens.color("surface.shell")
+        border.width: 1; border.color: Tokens.color("border.subtle")
+        clip: true
+        scale: root.shown ? 1 : 0.94
+        opacity: root.shown ? 1 : 0
+        Behavior on scale { NumberAnimation { duration: 440; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
+        Behavior on opacity { NumberAnimation { duration: 130 } }
+        MouseArea { anchors.fill: parent }
+
+        RowLayout {
+            anchors.fill: parent
+            spacing: 0
+            // ---- bölümler ----
+            Rectangle {
+                Layout.fillHeight: true; Layout.preferredWidth: 210
+                color: Tokens.color("surface.shellRaised")
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 14; spacing: 4
+                    Label { text: "Ayarlar"; size: "lg"; font.weight: Font.DemiBold; Layout.margins: 8; Layout.bottomMargin: 12 }
+                    Repeater {
+                        model: root.sections
+                        Rectangle {
+                            id: nav
+                            required property var modelData
+                            readonly property bool on: Store.settingsSection === modelData[0]
+                            Layout.fillWidth: true; implicitHeight: 38
+                            radius: Tokens.base("radius.control", 11)
+                            color: on ? Tokens.color("surface.overlay") : nh.hovered ? Tokens.color("surface.shellHover") : "transparent"
+                            RowLayout { anchors.fill: parent; anchors.leftMargin: 10; spacing: 10
+                                Icon { name: nav.modelData[1]; size: 18; tone: nav.on ? Tokens.color("accent.primary") : Tokens.color("accent.secondary") }
+                                Label { Layout.fillWidth: true; text: nav.modelData[2]; font.weight: nav.on ? Font.DemiBold : Font.Normal
+                                        tier: nav.on ? "primary" : "secondary" } }
+                            HoverHandler { id: nh; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: Store.settingsSection = nav.modelData[0] }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                    Label { text: Tokens.paletteName + " · " + (root.active.mode === "light" ? "açık" : "koyu") + " · " + (root.active.saturation === "vivid" ? "canlı" : "yumuşak")
+                            size: "micro"; tier: "tertiary"; Layout.margins: 8 }
+                }
+            }
+            // ---- içerik ----
+            Flickable {
+                Layout.fillWidth: true; Layout.fillHeight: true
+                Layout.margins: 28
+                contentHeight: stack.implicitHeight
+                clip: true
+                StackLayout {
+                    id: stack
+                    width: parent.width
+                    currentIndex: Math.max(0, root.sections.findIndex(s => s[0] === Store.settingsSection))
+
+                    ColumnLayout {   // Görünüm
+                        spacing: 16
+                        H { text: "Görünüm" }
+                        Row2 { title: "Mod"; desc: "Koyu mod birincil: kabuk yüzeyleri OLED için tam siyah."
+                            Seg { options: [["dark", "Koyu"], ["light", "Açık"]]; value: root.active.mode || "dark"; onPicked: v => Store.setTheme("mode", v) } }
+                        Row2 { title: "Doygunluk"; desc: "Yumuşak: sakin pastel. Canlı: şeker pastel. Yalnız vurgular ve duvar kâğıdı değişir."
+                            Seg { options: [["soft", "Yumuşak"], ["vivid", "Canlı"]]; value: root.active.saturation || "soft"; onPicked: v => Store.setTheme("saturation", v) } }
+                        Row2 { title: "Odak imleci izler"; desc: "İmleç hangi pencerenin üzerindeyse o etkin olur; tıklamak gerekmez."
+                            Toggle { checked: Store.s.followMouse; onToggled: Store.s.followMouse = !Store.s.followMouse } }
+                        Row2 { title: "Bar konumu"; desc: "Üstte yatay ya da solda dikey. Kısayol: Super + Shift + B"
+                            Seg { options: [["top", "Üst"], ["left", "Sol"]]; value: Store.s.barPosition; onPicked: v => Store.s.barPosition = v } }
+                        Row2 { title: "Masaüstü saati"; desc: "Sol altta büyük saat ve tarih."
+                            Toggle { checked: Store.s.widgets; onToggled: Store.s.widgets = !Store.s.widgets } }
+                        Row2 { title: "Gece ışığı"; desc: "Ekranı sıcak tona kaydırır."
+                            Toggle { checked: Store.s.nightLight; onToggled: Store.s.nightLight = !Store.s.nightLight } }
+                    }
+                    ColumnLayout {   // Duvar kâğıdı
+                        spacing: 16
+                        H { text: "Duvar kâğıdı" }
+                        Row2 { title: "Mod"; desc: "Hareketli: sahne çok yavaş akar (pilde ve oyunda durur). Güne göre: saat dilimine göre palet seçer."
+                            Seg { options: [["animated", "Hareketli"], ["manual", "Elle"], ["auto", "Güne göre"]]; value: Store.s.wallpaperMode; onPicked: v => Store.s.wallpaperMode = v } }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 4; columnSpacing: 12; rowSpacing: 12
+                            Repeater {
+                                model: Tokens.data.palettes || []
+                                Rectangle {
+                                    id: pc
+                                    required property var modelData
+                                    readonly property bool on: root.active.palette === modelData.id
+                                    Layout.fillWidth: true; implicitHeight: 118
+                                    radius: Tokens.base("radius.card", 16)
+                                    color: Tokens.color("surface.shellRaised")
+                                    border.width: on ? 2 : 1
+                                    border.color: on ? Tokens.color("accent.primary") : Tokens.color("border.subtle")
+                                    clip: true
+                                    scale: ph.hovered ? 1.03 : 1
+                                    Behavior on scale { NumberAnimation { duration: 240; easing.type: Easing.OutBack; easing.overshoot: 2.2 } }
+                                    Rectangle {
+                                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+                                        height: 74; radius: 11
+                                        gradient: Gradient { orientation: Gradient.Horizontal
+                                            GradientStop { position: 0; color: pc.modelData.swatch[0] }
+                                            GradientStop { position: 0.35; color: pc.modelData.swatch[1] }
+                                            GradientStop { position: 0.7; color: pc.modelData.swatch[2] }
+                                            GradientStop { position: 1; color: pc.modelData.swatch[3] } }
+                                    }
+                                    Label { anchors { left: parent.left; bottom: parent.bottom; margins: 10 } text: pc.modelData.name; font.weight: Font.DemiBold }
+                                    Label { anchors { right: parent.right; bottom: parent.bottom; margins: 10 } text: pc.modelData.hours; size: "micro"; tier: "tertiary" }
+                                    HoverHandler { id: ph; cursorShape: Qt.PointingHandCursor }
+                                    TapHandler { onTapped: { if (Store.s.wallpaperMode === "auto") Store.s.wallpaperMode = "manual"; Store.setTheme("palette", pc.modelData.id); } }
+                                }
+                            }
+                        }
+                        Note { text: "Palet değişince bar, paneller ve pencere kenarlıkları birlikte değişir. Güne göre modunda palet saat dilimine göre kendiliğinden seçilir." }
+                    }
+                    ColumnLayout {   // Profiller
+                        spacing: 16
+                        H { text: "Profiller" }
+                        RowLayout { Layout.fillWidth: true; spacing: 10
+                            Repeater {
+                                model: [["mobil", "laptop", "Mobil", "Pilde, dahili ekran"], ["prizde", "plug", "Prizde", "Prizde, dahili ekran"],
+                                        ["masa", "monitor", "Masa", "Yalnız harici ekran"], ["cift", "dual", "Çift ekran", "Dahili + harici"]]
+                                Tile { required property var modelData; Layout.fillWidth: true; implicitHeight: 62
+                                       icon: modelData[1]; title: modelData[2]; subtitle: modelData[3]; active: Store.profile === modelData[0] }
+                            }
+                        }
+                        Note { text: "Profil kendiliğinden seçilir: bağlı ekranlara ve güç kaynağına göre. GPU modu: " + Sys.gpuMode + " (masaüstü yalnız gösterir; geçiş masaüstünün dışında yapılır)." }
+                        Row2 { title: "Ekranlar"; desc: "Otomatik: kapak kapalıyken ve harici ekran bağlıyken dahili ekran kapanır."
+                            Seg { options: [["auto", "Otomatik"], ["cift", "İkisi de"], ["harici", "Yalnız harici"]]; value: Store.s.displayOverride; onPicked: v => Store.s.displayOverride = v } }
+                        Sub { text: "Mobil profil" }
+                        Note { text: "Her satır ayrı bir anahtar; yalnız pilde ve dahili ekranda uygulanır. Animasyonlar kalır." }
+                        Row2 { title: "Ekran 60 Hz'e iner"; desc: "Pilde 120 Hz yerine 60 Hz."
+                            Toggle { checked: Store.s.mobile60hz; onToggled: Store.s.mobile60hz = !Store.s.mobile60hz } }
+                        Row2 { title: "Hareketli duvar kâğıdı durur"; desc: "Pilde hareketli mod duraklar."
+                            Toggle { checked: Store.s.mobileStillWallpaper; onToggled: Store.s.mobileStillWallpaper = !Store.s.mobileStillWallpaper } }
+                        Row2 { title: "Cam ve gölge azalır"; desc: "Odak dışı pencerelerde bulanıklık hafifler, gölgeler kalkar."
+                            Toggle { checked: Store.s.mobileReduceGlass; onToggled: Store.s.mobileReduceGlass = !Store.s.mobileReduceGlass } }
+                    }
+                    ColumnLayout {   // Oyun
+                        spacing: 16
+                        H { text: "Oyun modu" }
+                        Note { text: "Açıkken efektler, animasyonlar ve boşluklar kapanır; bar kaybolur; bildirimler susar ve çıkışta özetlenir; hareketli duvar kâğıdı durur. MY-DOT modeli çalışıyorsa kapatmak isteyip istemediğiniz sorulur." }
+                        Row2 { title: "Oyun açılınca kendiliğinden"; desc: "Steam oyunları, gamescope ve oyun olarak işaretli pencereler algılanır."
+                            Toggle { checked: Store.s.gameAuto; onToggled: Store.s.gameAuto = !Store.s.gameAuto } }
+                        Row2 { title: "Performans göstergesi"; desc: "CPU, bellek, GPU, VRAM, sıcaklık. Kısayol: Super + Shift + G"
+                            Toggle { checked: Store.perfOverlay; onToggled: Store.perfOverlay = !Store.perfOverlay } }
+                        Row2 { title: "Oyun modu"; desc: "Kısayol: Super + G"
+                            Toggle { checked: Store.gameMode; onToggled: Store.gameMode = !Store.gameMode } }
+                    }
+                    ColumnLayout {   // Kısayollar
+                        spacing: 6
+                        H { text: "Kısayollar" }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 2; columnSpacing: 28; rowSpacing: 6
+                            Repeater {
+                                model: root.keys
+                                RowLayout {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    Label { Layout.fillWidth: true; text: modelData[1]; tier: "secondary" }
+                                    Rectangle { implicitWidth: kl.implicitWidth + 14; implicitHeight: 22; radius: Tokens.base("radius.chip", 7); color: Tokens.color("surface.shellRaised")
+                                        Label { id: kl; anchors.centerIn: parent; text: modelData[0]; size: "xs"; font.weight: Font.Medium } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Tile { anchors { right: parent.right; top: parent.top; margins: 12 } implicitWidth: 34; implicitHeight: 34; icon: "close"; onClicked: Store.close() }
+    }
+}

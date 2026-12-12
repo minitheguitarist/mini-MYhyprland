@@ -40,4 +40,21 @@ for n = 1, 9 do
     hl.workspace_rule({ workspace = tostring(10 + n), monitor = "HDMI-A-1", default = (n == 1) })
 end
 
+-- Kurallarda adı geçmeyen bir ekran (başka yuvadan bağlanan harici ekran, deneme oturumu) kendi setinin
+-- dışında bir alanla açılırsa setinin ilk alanına alınır.
+local function settle(monitor)
+    if monitor == nil then return end
+    local offset = M.offset(monitor)
+    local ws = monitor.active_workspace
+    local id = ws and ws.id or 0
+    if id < offset + 1 or id > offset + 9 then
+        hl.dispatch(hl.dsp.focus({ monitor = monitor.name }))
+        hl.dispatch(hl.dsp.focus({ workspace = offset + 1 }))
+    end
+end
+hl.on("monitor.added", settle)
+hl.on("hyprland.start", function()
+    for _, m in ipairs(hl.get_monitors()) do settle(m) end
+end)
+
 return M

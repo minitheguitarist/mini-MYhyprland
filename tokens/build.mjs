@@ -189,7 +189,18 @@ const resolved = {
   base,
   color: chosen.sets[active.mode][active.saturation],
   wallpaper: chosen.wallpaper[active.saturation],
-  palettes: order.map((id) => ({ id, name: palettes[id].name })),
+  palettes: order.map((id) => {
+    const wp = palettes[id].wallpaper[active.saturation];
+    return {
+      id,
+      name: palettes[id].name,
+      scene: palettes[id].scene,
+      hours: `${String(palettes[id].autoHours.from).padStart(2, '0')}–${String(palettes[id].autoHours.to).padStart(2, '0')}`,
+      from: palettes[id].autoHours.from,
+      to: palettes[id].autoHours.to,
+      swatch: ['wallpaper.sky.0', 'wallpaper.sky.1', 'wallpaper.sky.2', 'wallpaper.sky.3'].map((k) => wp[k]),
+    };
+  }),
 };
 
 const luaValue = (v) => (typeof v === 'number' ? String(v) : typeof v === 'boolean' ? String(v) : JSON.stringify(String(v)));
