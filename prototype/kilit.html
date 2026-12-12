@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morning Bliss — kilit ekranı prototipi</title>
+  <link rel="stylesheet" href="styles/kilit.css">
+</head>
+<body>
+  <!--
+    Kilit ekranı prototipi. Üç durum: müzik yok · Cider çalıyor · telefon (KDE Connect) çalıyor.
+    Gerçek masaüstünde: Super + L kilitler, 5 sn sonra ekran kapanır, bir tuş uyandırır, parola sistemin parolasıdır.
+    Buradaki şarkılar ve kapaklar uydurmadır; kapaklar tarayıcıda çizilir.
+  -->
+  <div id="lock" class="lock" data-media="cider" data-phase="shown" data-playing="1">
+    <div class="bg" aria-hidden="true">
+      <canvas id="bg-a" class="bg-layer is-on" width="96" height="96"></canvas>
+      <canvas id="bg-b" class="bg-layer" width="96" height="96"></canvas>
+      <div class="bg-scrim"></div>
+    </div>
+
+    <header class="top">
+      <div class="top-group" id="top-left"></div>
+      <div class="top-group" id="top-right"></div>
+    </header>
+
+    <main class="stage">
+      <section class="col-time" aria-label="Saat ve tarih">
+        <div class="clock" id="clock" aria-live="off">00:00</div>
+        <div class="date" id="date"></div>
+        <div class="cards">
+          <article class="card card-cal" id="cal" aria-label="Takvim"></article>
+          <article class="card card-wx" id="wx" aria-label="Hava durumu"></article>
+        </div>
+      </section>
+
+      <section class="col-media" id="media" aria-label="Çalan müzik">
+        <div class="cover-wrap">
+          <canvas id="cover-glow" class="cover-glow" width="64" height="64" aria-hidden="true"></canvas>
+          <canvas id="cover" class="cover" width="640" height="640" role="img" aria-label="Albüm kapağı"></canvas>
+        </div>
+        <div class="source" id="source"></div>
+        <h2 class="title" id="title"></h2>
+        <p class="artist" id="artist"></p>
+        <div class="progress">
+          <canvas id="wave" class="wave" height="40" aria-label="İlerleme"></canvas>
+          <div class="times"><span id="t-pos">00:00</span><span id="t-len">00:00</span></div>
+        </div>
+        <div class="controls">
+          <button class="ctl" id="b-prev" type="button" aria-label="Önceki şarkı"></button>
+          <button class="ctl ctl-main" id="b-play" type="button" aria-label="Çal ya da duraklat"></button>
+          <button class="ctl" id="b-next" type="button" aria-label="Sonraki şarkı"></button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="auth" id="auth">
+      <div class="field" id="field">
+        <span class="avatar" aria-hidden="true">m</span>
+        <span class="dots" id="dots"></span>
+        <span class="placeholder" id="placeholder">Parolanızı yazın</span>
+        <button class="go" id="b-go" type="button" aria-label="Kilidi aç"></button>
+      </div>
+      <div class="hint" id="hint"></div>
+      <div class="sleep" id="sleep" hidden><i></i><span id="sleep-text"></span></div>
+    </footer>
+
+    <!-- Ekran kapalı: gerçekte yalnız siyah. Alttaki satır yalnız prototip notudur. -->
+    <div class="screen-off" id="screen-off" aria-hidden="true"><span>ekran kapalı · bir tuşa basın <em>(prototip notu)</em></span></div>
+
+    <div class="unlocked" id="unlocked" hidden>
+      <div class="unlocked-card">
+        <div class="unlocked-icon" id="unlocked-icon"></div>
+        <b>Kilit açıldı</b>
+        <span>Burada masaüstünüz görünür.</span>
+        <button type="button" id="b-relock">Yeniden kilitle <kbd>Super</kbd> + <kbd>L</kbd></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prototip denetimleri: kilit ekranının parçası değildir. -->
+  <aside class="proto" id="proto" aria-label="Prototip denetimleri">
+    <button class="proto-toggle" id="proto-toggle" type="button" aria-expanded="true">Prototip</button>
+    <div class="proto-body">
+      <div class="proto-row"><span>Müzik</span><div class="seg" id="seg-media"></div></div>
+      <div class="proto-row"><span>Palet</span><div class="seg" id="seg-palette"></div></div>
+      <div class="proto-row"><span>Doygunluk</span><div class="seg" id="seg-sat"></div></div>
+      <div class="proto-row"><span>Akış</span>
+        <button type="button" class="proto-btn" id="b-lock">Kilitle: 5 sn sonra ekran kapansın</button>
+      </div>
+      <p class="proto-note">Deneme parolası: <b>mini</b>. Başka her şey "yanlış parola" sayılır. Klavyeden doğrudan yazın.</p>
+    </div>
+  </aside>
+
+  <script>window.MB = {};</script>
+  <script src="tokens.generated.js"></script>
+  <script src="scripts/icons.js"></script>
+  <script src="scripts/kilit.js"></script>
+</body>
+</html>

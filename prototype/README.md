@@ -98,3 +98,14 @@ CSS ve JS içinde sabit renk ya da piksel değeri yoktur; hepsi `tokens/*.json` 
 - **Duvar kâğıtları prosedüreldir;** gerçek seçki (01-kesif.md §6) gelince yerine konacak. Hareketli mod, sahneyi katmanlara bir kez çizip katmanları çok yavaş kaydırır (video değil).
 - Pano geçmişi ve ekran görüntüsü arayüzü bu prototipte yok.
 - Doğrulama yerel bir HTTP sunucusu üzerinden yapıldı; `file://` ile çift tıklayarak açılış bu oturumda tarayıcıda denenmedi (klasik `<script>` ve göreli yollar kullanıldığı için çalışması beklenir).
+
+## Kilit ekranı prototipi
+
+`kilit.html` kilit ekranının tasarım denemesidir (ana prototipten bağımsız bir sayfa).
+
+- Üç durum: müzik yok, Cider çalıyor, telefon (KDE Connect) çalıyor. Gerçek masaüstünde öncelik Cider'dadır.
+- Sol altta "Prototip" denetimleri: müzik durumu, palet, doygunluk ve "kilitle → 5 sn → ekran kapanır → tuşla uyanır" akışı.
+- Parola klavyeden doğrudan yazılır. Deneme parolası `mini`; başka her şey "yanlış parola" sayılır.
+- Şarkılar, sanatçılar ve hava verisi uydurmadır; albüm kapakları sayfada çizilir.
+- Pencere küçükse sahne 1728×1080 kurulup sığacak kadar küçültülür; düzen gerçek ekrandakiyle aynı kalır.
+- Adres çubuğundan durum seçilebilir: `kilit.html?media=none|cider|phone&palette=seher|ayaz|kivrim|sedef&track=0..3`
