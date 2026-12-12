@@ -1,0 +1,7 @@
+-- Oturum açılışında başlayanlar. MB_NO_AUTOSTART=1 ise atlanır (iç içe deneme oturumu için).
+if os.getenv("MB_NO_AUTOSTART") == "1" then return end
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("qs -n -c morningbliss")          -- kabuk (~/.config/quickshell/morningbliss)
+    hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
+end)

@@ -31,7 +31,8 @@ Aşağıdakiler 2026-12-12'de sistemden salt okunur olarak okundu.
 | Hyprland | 0.57.2, yapılandırma biçimi **Lua** (`hyprland.lua`). Fedora resmî deposunda yok; `sdegler/hyprland` COPR'ından geliyor |
 | Quickshell | 0.3.2 COPR'dan (`errornointernet/quickshell`); Fedora resmî deposunda 0.2.1 var |
 | ASUS araçları | `asusctl` 6.5.0 (terra deposu), `asusd` etkin. `supergfxctl` yok |
-| Güç yönetimi | `tuned` kurulu ama etkin değil; `power-profiles-daemon` yok |
+| Güç yönetimi | `tuned` ve `tuned-ppd` maskelenmiş; `power-profiles-daemon` yok. Güç profilinin sahibi `asusd` (`quiet`/`balanced`/`performance`) |
+| GPU modu algılama | `/sys/devices/platform/asus-nb-wmi/gpu_mux_mode` ve `dgpu_disable` (bkz. 05-temel-olcum.md §4) |
 | Oyun araçları | `steam`, `gamescope`, `gamemoded` kurulu; `mangohud` Fedora deposunda mevcut, kurulu değil |
 | Klavye | Sistem düzeni `tr,us` |
 | Mevcut oturum | GNOME/Wayland. `~/.config` altında önceki Hyprland kurulumunun dosyaları var; **bu projede dokunulmayacak** |
@@ -174,6 +175,7 @@ Bu maddeler `02-mimari.md` ve `03-yol-haritasi.md` içinde çözülür.
 
 Kullanıcıdan cevap bekleyenler:
 
+- Pilde boşta güç ölçümü (`tools/olcum-guc.sh`) ve iGPU modunda HDMI denemesi (bkz. 05-temel-olcum.md §10).
 - Duvar kâğıdı seçkisi: depoya girecek görsellerin tam çözünürlüklü ve lisansı uygun hâlleri.
 
 Karara bağlananlar: Dolphin'in renk şeması da belirteçlerden üretilecek (kullanıcı onayı, 2026-12-12).

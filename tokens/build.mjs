@@ -9,7 +9,7 @@
 // Prototip file:// ile açıldığı için JSON fetch edilemez; bu dosya o yüzden var.
 // İleride aynı birleştirilmiş veri QML, Hyprland, Kitty, Zed ve KDE üreticilerine de girdi olacak.
 
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -160,6 +160,55 @@ const banner = `// OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.j
 await writeFile(outFile, banner + 'window.MB_TOKENS = ' + JSON.stringify(data, null, 2) + ';\n');
 
 console.log(`Yazıldı: ${outFile}`);
+
+// ---- masaüstü çıktıları: Hyprland (Lua) ve kabuk (JSON) ----
+// Etkin seçim (palet, mod, doygunluk) makineye özgüdür; üretilen dosyalar depoya girmez (.gitignore).
+//   node tokens/build.mjs --palette sedef --mode dark --saturation vivid
+// Argüman verilmezse son seçim (generated/active.json) korunur.
+const activeFile = join(root, 'generated', 'active.json');
+let active = { palette: order[0], mode: 'dark', saturation: 'soft' };
+try { active = { ...active, ...(await readJson(activeFile)) }; } catch { /* ilk çalıştırma */ }
+const argv = process.argv.slice(2);
+for (let i = 0; i < argv.length; i += 2) {
+  const key = argv[i].replace(/^--/, '');
+  if (!['palette', 'mode', 'saturation'].includes(key) || argv[i + 1] === undefined) {
+    console.error(`Bilinmeyen argüman: ${argv[i]}`);
+    process.exit(1);
+  }
+  active[key] = argv[i + 1];
+}
+if (!palettes[active.palette]) { console.error(`Palet yok: ${active.palette} (var olanlar: ${order.join(', ')})`); process.exit(1); }
+if (!MODES.includes(active.mode)) { console.error(`Mod yok: ${active.mode}`); process.exit(1); }
+if (!SATURATIONS.includes(active.saturation)) { console.error(`Doygunluk yok: ${active.saturation}`); process.exit(1); }
+
+const chosen = palettes[active.palette];
+const resolved = {
+  active,
+  name: chosen.name,
+  scene: chosen.scene,
+  base,
+  color: chosen.sets[active.mode][active.saturation],
+  wallpaper: chosen.wallpaper[active.saturation],
+  palettes: order.map((id) => ({ id, name: palettes[id].name })),
+};
+
+const luaValue = (v) => (typeof v === 'number' ? String(v) : typeof v === 'boolean' ? String(v) : JSON.stringify(String(v)));
+const luaTable = (obj, indent = '  ') =>
+  '{\n' + Object.entries(obj).map(([k, v]) => `${indent}[${JSON.stringify(k)}] = ${typeof v === 'object' ? luaTable(v, indent + '  ') : luaValue(v)},`).join('\n') + `\n${indent.slice(2)}}`;
+const luaBanner = '-- OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.json, üretici: node tokens/build.mjs\n';
+const lua = luaBanner + 'return ' + luaTable({ active: resolved.active, name: resolved.name, base: resolved.base, color: resolved.color, wallpaper: resolved.wallpaper }) + '\n';
+
+const targets = [
+  [join(root, 'generated', 'active.json'), JSON.stringify(active, null, 2) + '\n'],
+  [join(root, 'hypr', 'generated', 'tokens.lua'), lua],
+  [join(root, 'shell', 'generated', 'tokens.json'), JSON.stringify(resolved, null, 2) + '\n'],
+];
+for (const [file, content] of targets) {
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, content);
+  console.log(`Yazıldı: ${file}`);
+}
+console.log(`Etkin: ${chosen.name} · ${active.mode} · ${active.saturation}`);
 console.log(`Paletler: ${order.join(', ')}  ·  ${Object.keys(base).length} temel belirteç  ·  ${referenceKeys.split(',').length} renk anahtarı/set`);
 console.log('\nKontrast (WCAG oranı):');
 console.log('  ' + report.join('\n  '));

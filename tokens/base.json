@@ -79,6 +79,7 @@
   "glass.opacity": 0.6,
   "glass.saturate": 1.5,
   "glass.reducedFactor": 0.45,
+  "glass.windowOpacity": 0.88,
 
   "shadow.window.y": 18,
   "shadow.window.blur": 44,

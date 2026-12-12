@@ -123,7 +123,7 @@ Kullanıcı kararı: laptop ya iGPU ya dGPU modunda kullanılır; hibrit mod kul
 | Oyun modu açılırken model çalışıyor | Bildirim "kapatılsın mı?" diye sorar; onaylanırsa model durdurulur |
 | Panel penceresi | Hyprland'de özel bir açılır alan (scratchpad) kuralı; MY-DOT'un koduna dokunulmaz |
 
-Modelin çalışıp çalışmadığı, MY-DOT'un belgelenmiş yerel sunucu adresi üzerinden anlaşılır. Durdurma için MY-DOT'un sunduğu bir yol kullanılır; uygun bir yol yoksa bu, MY-DOT tarafında ayrı bir iş olarak kullanıcıya bildirilir.
+Modelin çalışıp çalışmadığı, MY-DOT'un yerel sunucu adresi (`127.0.0.1:8080/health`) üzerinden anlaşılır. **4.0 bulgusu:** MY-DOT dışarıdan durdurma yolu sunmuyor (kendi API'si rastgele port ve çalıştırma başına anahtarla korunuyor). MY-DOT'a bir durdurma komutu eklenene kadar oyun modu bildirimi MY-DOT penceresini öne getirir; ayrıntı [05-temel-olcum.md](05-temel-olcum.md) §8.
 
 ## 6. Depo yapısı (öneri)
 
@@ -165,16 +165,16 @@ Tasarım kararları:
 
 ## 8. Performans bütçesi
 
-Sayılar hedeftir; Aşama 4'ün başında mevcut sistemde temel ölçüm alınır ve hedefler ona göre düzeltilir.
+Sayılar hedeftir. Temel ölçüm 2026-12-12'de alındı: bkz. [05-temel-olcum.md](05-temel-olcum.md). Pilde boşta güç henüz ölçülmedi.
 
 | Ölçüt | Hedef |
 |---|---|
 | Kabuk, boştayken CPU | %1'in altı |
-| Kabuk belleği | Temel ölçümden sonra belirlenecek; sızıntı yok (8 saatlik kullanımda artış sınırlı) |
+| Kabuk belleği | 300 MB'ın altında (GNOME'da `gnome-shell` 504 MB ölçüldü); oturum toplamı 600 MB'ın altında (GNOME'da yaklaşık 980 MB); sızıntı yok (8 saatlik kullanımda artış sınırlı) |
 | Kare süresi | Dahili 120 Hz ve harici 200 Hz'de animasyon sırasında düşen kare gözle fark edilmez |
 | Mobil profilde boşta güç tüketimi | Aynı koşulda GNOME'un ölçülen değerinden kötü değil |
 | Oyun modunda kabuğun kare hızına etkisi | Ölçüm gürültüsü içinde |
-| Giriş ekranından kullanılabilir masaüstüne | Temel ölçümden sonra belirlenecek |
+| Giriş ekranından kullanılabilir masaüstüne | 3 s'nin altında. GNOME değeri 4.0'da ölçülemedi (oturumu kapatmak gerekir); 4.1'de aynı yöntemle ölçülür |
 
 ## 9. Riskler
 

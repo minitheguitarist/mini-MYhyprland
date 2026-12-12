@@ -1,0 +1,4 @@
+# Belirteç üreticisinin makineye özgü çıktıları (node tokens/build.mjs)
+/generated/
+/hypr/generated/
+/shell/generated/
