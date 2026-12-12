@@ -26,7 +26,10 @@ Singleton {
         return v === undefined ? fallback : v;
     }
 
-    readonly property string fontSans: String(base("font.family.sans", "Inter")).split(",")[0].replace(/"/g, "").trim()
+    function family(key, fallback) { return String(base(key, fallback)).split(",")[0].replace(/"/g, "").trim(); }
+    readonly property string fontSans: family("font.family.sans", "Inter")
+    readonly property string fontDisplay: family("font.family.display", "Inter Display")
+    readonly property string fontMono: family("font.family.mono", "JetBrains Mono")
 
     FileView {
         id: file

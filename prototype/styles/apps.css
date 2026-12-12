@@ -75,7 +75,7 @@
 .zen-page { flex: 1; min-height: 0; overflow: auto; border-radius: var(--radius-card); background: var(--layer-1); display: grid; place-items: center; }
 .zen-page:has(.zen-results) { place-items: start center; }
 .zen-start { text-align: center; padding: var(--space-6); }
-.zen-greet { font-size: var(--font-size-title); font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-display); color: var(--text-primary); }
+.zen-greet { font-size: var(--font-size-title); font-weight: var(--font-weight-light); font-family: var(--font-family-display); letter-spacing: var(--font-tracking-display); color: var(--text-primary); }
 .zen-search {
   display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) auto var(--space-6);
   width: calc(var(--size-spotlight-width) * 0.7); max-width: 100%; height: var(--size-control-large); padding: 0 var(--space-5);

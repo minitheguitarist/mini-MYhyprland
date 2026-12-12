@@ -57,7 +57,7 @@ PanelWindow {
                     Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutBack } }
                 }
             }
-            Label { text: Math.round(root.value * 100); tier: "secondary"; Layout.preferredWidth: 26; horizontalAlignment: Text.AlignRight }
+            Label { text: Math.round(root.value * 100); tier: "secondary"; numeric: true; Layout.preferredWidth: 26; horizontalAlignment: Text.AlignRight }
         }
     }
 }

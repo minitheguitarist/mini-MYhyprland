@@ -96,7 +96,7 @@
 .wg-card header b { font-weight: var(--font-weight-semibold); }
 .wg-card header span { margin-left: auto; font-size: var(--font-size-xs); color: var(--text-tertiary); }
 .wg-clock { padding: var(--space-2) var(--space-1); }
-.wg-time { font-size: var(--font-size-display); font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-display); line-height: 1; font-variant-numeric: tabular-nums; }
+.wg-time { font-size: var(--font-size-display); font-weight: var(--font-weight-light); font-family: var(--font-family-display); letter-spacing: var(--font-tracking-display); line-height: 1; font-variant-numeric: tabular-nums; }
 .wg-date { margin-top: var(--space-2); font-size: var(--font-size-md); color: var(--text-secondary); }
 .wg-clock.is-big .wg-time { font-size: var(--font-size-hero); }
 .wg-clock.is-big .wg-date { font-size: var(--font-size-lg); }
@@ -105,7 +105,7 @@
 .cal-grid span { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--radius-pill); color: var(--text-secondary); }
 .cal-grid span.is-today { background: var(--accent-primary); color: var(--text-on-accent); font-weight: var(--font-weight-semibold); }
 .wx-now { display: flex; align-items: center; gap: var(--space-4); }
-.wx-temp { font-size: var(--font-size-title); font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-display); }
+.wx-temp { font-size: var(--font-size-title); font-weight: var(--font-weight-light); font-family: var(--font-family-display); letter-spacing: var(--font-tracking-display); }
 .wx-desc { font-size: var(--font-size-sm); line-height: var(--font-leading-tight); }
 .wx-desc span { font-size: var(--font-size-xs); color: var(--text-tertiary); }
 .wx-hours { display: flex; justify-content: space-between; margin-top: var(--space-3); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }

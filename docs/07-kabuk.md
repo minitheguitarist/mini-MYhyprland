@@ -49,7 +49,7 @@ Deneme oturumunda görülemedi; gerçek oturumda bakılmalı:
 
 ## 4. Prototipten bilinçli sapmalar
 
-- **Hava durumu yok.** Konumu dış bir servise göndermeyi gerektirir; açıkça istenmeden eklenmedi.
+- **Hava durumu** sonradan eklendi; konum kullanıcı seçince çalışır (bkz. 08-kurulum-ve-yazi.md §4).
 - **Kilit ekranı kabuğun değil `hyprlock`'un.** Kabuk kilidi çökerse oturum kilitli kalır; denenmeden bu riske girilmedi. Görünüm belirteçlerden üretiliyor.
 - **Genel bakışta canlı pencere görüntüsü yok;** uygulama ikonu ve başlık gösteriliyor (daha ucuz, daha sağlam).
 - **Performans göstergesinde kare hızı yok;** MangoHud kurulu değil.

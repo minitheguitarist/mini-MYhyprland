@@ -114,6 +114,8 @@ Overlay {
                             Seg { options: [["top", "Üst"], ["left", "Sol"]]; value: Store.s.barPosition; onPicked: v => Store.s.barPosition = v } }
                         Row2 { title: "Masaüstü saati"; desc: "Sol altta büyük saat ve tarih."
                             Toggle { checked: Store.s.widgets; onToggled: Store.s.widgets = !Store.s.widgets } }
+                        Row2 { title: "Hava durumu"; desc: Weather.place !== "" ? "Konum: " + Weather.place + ". Değiştirmek için: tools/kur.sh konum" : "Konum seçilmedi. Seçmek için: tools/kur.sh konum"
+                            Toggle { checked: Store.s.weather; onToggled: Store.s.weather = !Store.s.weather } }
                         Row2 { title: "Gece ışığı"; desc: "Ekranı sıcak tona kaydırır."
                             Toggle { checked: Store.s.nightLight; onToggled: Store.s.nightLight = !Store.s.nightLight } }
                     }

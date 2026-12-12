@@ -28,8 +28,8 @@ PanelWindow {
             id: g
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10; leftMargin: 14; rightMargin: 14 }
             columns: 2; rowSpacing: 3; columnSpacing: 12
-            component K: Label { size: "xs"; tier: "tertiary"; font.family: "JetBrains Mono" }
-            component V: Label { size: "xs"; font.family: "JetBrains Mono"; Layout.fillWidth: true; horizontalAlignment: Text.AlignRight }
+            component K: Label { size: "xs"; tier: "tertiary"; mono: true }
+            component V: Label { size: "xs"; mono: true; Layout.fillWidth: true; horizontalAlignment: Text.AlignRight }
             K { text: "CPU" }   V { text: "%" + Math.round(Sys.cpu * 100); color: Tokens.color("accent.secondary") }
             K { text: "Bellek" } V { text: Sys.memUsed.toFixed(1) + " GB" }
             K { text: "GPU"; visible: Sys.vramTotal > 0 }   V { visible: Sys.vramTotal > 0; text: "%" + Sys.gpuUtil; color: Tokens.color("accent.primary") }

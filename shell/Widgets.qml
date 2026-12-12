@@ -25,7 +25,7 @@ PanelWindow {
         spacing: -6
         Label {
             text: Qt.formatTime(clock.date, "HH:mm")
-            size: "hero"; font.weight: Font.Light; font.letterSpacing: -5
+            size: "hero"; numeric: true; font.weight: Font.Light
             color: Tokens.color("wallpaper.ink"); opacity: 0.82
         }
         Label {
@@ -33,6 +33,14 @@ PanelWindow {
             text: Qt.locale("tr_TR").toString(clock.date, "d MMMM dddd")
             size: "xl"; font.weight: Font.Medium
             color: Tokens.color("wallpaper.inkSoft")
+        }
+        Item { width: 1; height: 16; visible: Weather.ready }
+        Row {
+            x: 6; spacing: 8; visible: Weather.ready
+            Icon { name: Weather.icon; size: 20; anchors.verticalCenter: parent.verticalCenter
+                   line: Tokens.color("wallpaper.inkSoft"); tone: Tokens.color("wallpaper.ink") }
+            Label { text: Weather.temp + "° · " + Weather.desc; size: "lg"; numeric: true; font.weight: Font.Medium
+                    color: Tokens.color("wallpaper.inkSoft") }
         }
     }
 }

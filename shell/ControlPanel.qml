@@ -104,7 +104,7 @@ Overlay {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    Label { text: Sys.hasBattery ? (Sys.onBattery ? "Pilde · %" : "Prizde · %") + Sys.batteryPercent : "Prizde"; tier: "secondary"; size: "xs" }
+                    Label { text: Sys.hasBattery ? (Sys.onBattery ? "Pilde · %" : "Prizde · %") + Sys.batteryPercent : "Prizde"; tier: "secondary"; size: "xs"; numeric: true }
                     Label { text: "·  " + Sys.gpuMode; tier: "tertiary"; size: "xs" }
                     Item { Layout.fillWidth: true }
                     Tile { implicitWidth: 44; implicitHeight: 36; icon: "settings"; onClicked: { Store.settingsSection = "gorunum"; Store.open = "settings"; } }
@@ -168,7 +168,7 @@ Overlay {
                             RowLayout {
                                 Layout.fillWidth: true
                                 Label { Layout.fillWidth: true; text: h.modelData.app; size: "micro"; tier: "tertiary" }
-                                Label { text: Qt.formatTime(h.modelData.time, "HH:mm"); size: "micro"; tier: "tertiary" }
+                                Label { text: Qt.formatTime(h.modelData.time, "HH:mm"); size: "micro"; tier: "tertiary"; numeric: true }
                             }
                             Label { Layout.fillWidth: true; text: h.modelData.summary; font.weight: Font.Medium }
                             Label { Layout.fillWidth: true; visible: text !== ""; text: h.modelData.body; tier: "secondary"; size: "xs"; textFormat: Text.PlainText; maximumLineCount: 2; wrapMode: Text.Wrap }

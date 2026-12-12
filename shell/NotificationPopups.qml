@@ -67,7 +67,7 @@ PanelWindow {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Label { Layout.fillWidth: true; text: card.modelData.appName; size: "micro"; tier: "tertiary"; font.capitalization: Font.AllUppercase; font.letterSpacing: 0.8 }
+                        Label { Layout.fillWidth: true; text: card.modelData.appName; size: "micro"; tier: "tertiary"; caps: true }
                         Label { Layout.fillWidth: true; text: card.modelData.summary; font.weight: Font.DemiBold }
                         Label {
                             Layout.fillWidth: true; visible: text !== ""

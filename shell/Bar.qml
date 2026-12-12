@@ -75,7 +75,7 @@ PanelWindow {
                     Label {
                         anchors.centerIn: parent
                         text: chip.index + 1
-                        size: "xs"
+                        size: "xs"; numeric: true
                         font.weight: chip.active ? Font.DemiBold : Font.Medium
                         color: chip.active ? Tokens.color("text.onAccent")
                              : chip.occupied ? Tokens.color("text.primary") : Tokens.color("text.tertiary")
@@ -161,13 +161,13 @@ PanelWindow {
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.vertical ? Qt.formatDateTime(clock.date, "HH") : Qt.formatDateTime(clock.date, "HH:mm")
-                font.weight: Font.DemiBold
+                numeric: true; font.weight: Font.DemiBold
             }
             Label {
                 visible: root.vertical
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.formatDateTime(clock.date, "mm")
-                font.weight: Font.DemiBold
+                numeric: true; font.weight: Font.DemiBold
                 tier: "secondary"
             }
         }
@@ -190,7 +190,7 @@ PanelWindow {
                 columns: root.vertical ? 1 : 6
                 rowSpacing: 8; columnSpacing: 9
 
-                Label { text: Sys.kbLayout; size: "micro"; font.weight: Font.DemiBold; tier: "secondary"; Layout.alignment: Qt.AlignCenter }
+                Label { text: Sys.kbLayout; size: "micro"; caps: true; font.weight: Font.DemiBold; tier: "secondary"; Layout.alignment: Qt.AlignCenter }
                 Rectangle {
                     visible: Store.dnd || Store.missed > 0
                     Layout.alignment: Qt.AlignCenter
@@ -218,7 +218,7 @@ PanelWindow {
                     visible: Sys.hasBattery
                     Layout.alignment: Qt.AlignCenter
                     text: Sys.batteryPercent + (root.vertical ? "" : "%")
-                    size: "xs"; font.weight: Font.Medium
+                    size: "xs"; numeric: true; font.weight: Font.Medium
                     color: Sys.batteryPercent <= 15 && Sys.onBattery ? Tokens.color("state.danger") : Tokens.color("text.secondary")
                 }
             }

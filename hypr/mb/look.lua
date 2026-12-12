@@ -1,6 +1,12 @@
 -- Görünüm ve hareket: bütün sayılar ve renkler belirteçlerden gelir.
 local t = require("mb.tokens")
 
+-- Yazı tipi: Hyprland'in kendi çizdiği metinler (bildirim, grup çubuğu) arayüz kesimini kullanır.
+local font = tostring(t.base("font.family.sans")):match('^"?([^",]+)') or "Inter"
+
+-- Qt ve KDE uygulamaları (Dolphin) renk ve yazı tipini qt6ct üzerinden alır; "qt5ct" adı iki sürümde de geçerli.
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
+
 hl.config({
     general = {
         gaps_in = t.base("gap.inner") / 2, -- Hyprland iç boşluğu pencere başına uygular; iki pencere arası = gap.inner
@@ -46,7 +52,9 @@ hl.config({
         disable_hyprland_logo = true,
         background_color = t.color("surface.shell"),
         focus_on_activate = true,
+        font_family = font,
     },
+    group = { groupbar = { font_family = font } },
 })
 
 -- "Oyuncu sekme": prototipteki yay (docs/04-tasarim-kararlari.md). Sönüm katsayısı c = 2ζ√(k·m).

@@ -24,6 +24,7 @@ Singleton {
             property bool followMouse: true
             property bool widgets: true
             property bool nightLight: false
+            property bool weather: true
             property bool gameAuto: true
             property bool mobile60hz: true
             property bool mobileStillWallpaper: true

@@ -223,11 +223,82 @@ const lock = [
   `$mb_danger = ${lockColor('state.danger')}`,
   `$mb_ok = ${lockColor('state.success')}`,
   `$mb_font = ${String(base['font.family.sans']).split(',')[0].replace(/"/g, '').trim()}`,
+  `$mb_font_display = ${String(base['font.family.display']).split(',')[0].replace(/"/g, '').trim()}`,
   '',
+].join('\n');
+
+// Qt ve KDE uygulamaları (Dolphin): renkler ve yazı tipleri aynı belirteçlerden.
+// tools/kur.sh bu iki dosyayı ~/.config altına bağlar; uygulama yeniden açılınca yeni paleti alır.
+const C = resolved.color;
+const sansName = String(base['font.family.sans']).split(',')[0].replace(/"/g, '').trim();
+const monoName = String(base['font.family.mono']).split(',')[0].replace(/"/g, '').trim();
+const argb = (key) => '#ff' + C[key].slice(1, 7).toLowerCase();
+const qtRoles = (text) => [
+  text, 'surface.raised', 'surface.overlay', 'surface.raised', 'surface.sunken', 'surface.base', // WindowText Button Light Midlight Dark Mid
+  text, 'text.primary', text, 'surface.raised', 'surface.base', 'surface.shell',                 // Text BrightText ButtonText Base Window Shadow
+  'accent.primary', 'text.onAccent', 'accent.tertiary', 'accent.secondary',                      // Highlight HighlightedText Link LinkVisited
+  'surface.base', text, 'surface.overlay', 'text.primary', 'text.tertiary',                      // AlternateBase NoRole ToolTipBase ToolTipText PlaceholderText
+].map(argb).join(', ');
+const qt6ct = [
+  '# OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.json, üretici: node tokens/build.mjs',
+  '[ColorScheme]',
+  `active_colors=${qtRoles('text.primary')}`,
+  `disabled_colors=${qtRoles('text.tertiary')}`,
+  `inactive_colors=${qtRoles('text.primary')}`,
+  '',
+].join('\n');
+
+const rgbTriple = (key) => { const h = C[key]; return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(','); };
+const kdeGroup = (name, bg, alt) => [
+  `[Colors:${name}]`,
+  `BackgroundNormal=${rgbTriple(bg)}`,
+  `BackgroundAlternate=${rgbTriple(alt)}`,
+  `ForegroundNormal=${rgbTriple(name === 'Selection' ? 'text.onAccent' : 'text.primary')}`,
+  `ForegroundInactive=${rgbTriple(name === 'Selection' ? 'text.onAccent' : 'text.tertiary')}`,
+  `ForegroundActive=${rgbTriple('accent.ink')}`,
+  `ForegroundLink=${rgbTriple('accent.tertiary')}`,
+  `ForegroundVisited=${rgbTriple('accent.secondary')}`,
+  `ForegroundNegative=${rgbTriple('state.danger')}`,
+  `ForegroundNeutral=${rgbTriple('state.warning')}`,
+  `ForegroundPositive=${rgbTriple('state.success')}`,
+  `DecorationFocus=${rgbTriple('accent.primary')}`,
+  `DecorationHover=${rgbTriple('accent.secondary')}`,
+  '',
+].join('\n');
+const qFont = (family, pt, weight = 400) => `${family},${pt},-1,5,${weight},0,0,0,0,0,0,0,0,0,0,1`;
+const kdeglobals = [
+  '# OTOMATİK ÜRETİLDİ — elle düzenleme. Kaynak: tokens/*.json, üretici: node tokens/build.mjs',
+  '[General]',
+  'ColorScheme=MorningBliss',
+  `font=${qFont(sansName, 11)}`,
+  `menuFont=${qFont(sansName, 11)}`,
+  `toolBarFont=${qFont(sansName, 10)}`,
+  `smallestReadableFont=${qFont(sansName, 9)}`,
+  `fixed=${qFont(monoName, 11)}`,
+  'TerminalApplication=kitty',
+  '',
+  '[WM]',
+  `activeFont=${qFont(sansName, 11, 600)}`,
+  '',
+  '[KDE]',
+  'SingleClick=false',
+  '',
+  '[Icons]',
+  `Theme=${active.mode === 'dark' ? 'breeze-dark' : 'breeze'}`,
+  '',
+  kdeGroup('View', 'surface.raised', 'surface.base'),
+  kdeGroup('Window', 'surface.base', 'surface.raised'),
+  kdeGroup('Button', 'surface.overlay', 'surface.raised'),
+  kdeGroup('Header', 'surface.base', 'surface.raised'),
+  kdeGroup('Complementary', 'surface.sunken', 'surface.base'),
+  kdeGroup('Tooltip', 'surface.overlay', 'surface.raised'),
+  kdeGroup('Selection', 'accent.primary', 'accent.secondary'),
 ].join('\n');
 
 const targets = [
   [join(root, 'hypr', 'generated', 'hyprlock-colors.conf'), lock],
+  [join(root, 'generated', 'qt6ct-colors.conf'), qt6ct],
+  [join(root, 'generated', 'kdeglobals'), kdeglobals],
   [join(root, 'generated', 'active.json'), JSON.stringify(active, null, 2) + '\n'],
   [join(root, 'hypr', 'generated', 'tokens.lua'), lua],
   [join(root, 'shell', 'generated', 'tokens.json'), JSON.stringify(resolved, null, 2) + '\n'],

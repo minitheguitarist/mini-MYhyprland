@@ -321,7 +321,7 @@ button.cp-chip:hover { background: var(--surface-shell-hover); }
   color: var(--wallpaper-ink);
 }
 .lock-date { font-size: var(--font-size-lg); font-weight: var(--font-weight-medium); color: var(--wallpaper-ink-soft); }
-.lock-clock { align-self: start; font-size: var(--font-size-hero); font-weight: var(--font-weight-light); letter-spacing: var(--font-tracking-display); line-height: 1; font-variant-numeric: tabular-nums; }
+.lock-clock { align-self: start; font-size: var(--font-size-hero); font-weight: var(--font-weight-light); font-family: var(--font-family-display); letter-spacing: var(--font-tracking-display); line-height: 1; font-variant-numeric: tabular-nums; }
 .lock-colon { opacity: 0.45; }
 .lock-form { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
 .lock-avatar { display: grid; place-items: center; width: var(--size-control-large); height: var(--size-control-large); border-radius: var(--radius-pill); background: var(--surface-shell); color: var(--text-primary); font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); box-shadow: var(--rim); }

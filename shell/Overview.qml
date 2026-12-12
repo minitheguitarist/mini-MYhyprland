@@ -41,7 +41,7 @@ Overlay {
                         width: parent.width * Math.max(0, Math.min(1, parent.parent.value))
                         Behavior on width { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } } }
         }
-        Label { text: parent.text; size: "xs"; tier: "tertiary"; Layout.preferredWidth: 78; horizontalAlignment: Text.AlignRight }
+        Label { text: parent.text; size: "xs"; tier: "tertiary"; numeric: true; Layout.preferredWidth: 78; horizontalAlignment: Text.AlignRight }
     }
 
     RowLayout {
@@ -61,7 +61,7 @@ Overlay {
             Layout.maximumWidth: Tokens.base("size.widget.width", 300)
             Layout.fillHeight: true
             spacing: 14
-            Label { text: Qt.formatTime(root.now, "HH:mm"); size: "display"; font.weight: Font.Light; font.letterSpacing: -2 }
+            Label { text: Qt.formatTime(root.now, "HH:mm"); size: "display"; numeric: true; font.weight: Font.Light }
             Label { text: Qt.locale("tr_TR").toString(root.now, "d MMMM dddd"); size: "md"; tier: "secondary" }
 
             Card {
@@ -93,12 +93,38 @@ Overlay {
                                 readonly property bool today: n === root.now.getDate()
                                 Layout.fillWidth: true; implicitHeight: 28
                                 Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: 13; visible: day.today; color: Tokens.color("accent.primary") }
-                                Label { anchors.centerIn: parent; visible: day.n > 0; text: day.n; size: "xs"
+                                Label { anchors.centerIn: parent; visible: day.n > 0; text: day.n; size: "xs"; numeric: true
                                         font.weight: day.today ? Font.DemiBold : Font.Normal
                                         color: day.today ? Tokens.color("text.onAccent") : Tokens.color("text.secondary") }
                             }
                         }
                     }
+                }
+            }
+            Card {
+                Layout.fillWidth: true
+                visible: Weather.ready
+                implicitHeight: wx.implicitHeight + 28
+                ColumnLayout {
+                    id: wx
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                    spacing: 10
+                    RowLayout { Layout.fillWidth: true; spacing: 8
+                        Icon { name: Weather.icon; size: 18; tone: Tokens.color("accent.warm") }
+                        Label { text: "Hava"; font.weight: Font.DemiBold; Layout.fillWidth: true }
+                        Label { text: Weather.place; size: "xs"; tier: "tertiary" } }
+                    RowLayout { Layout.fillWidth: true; spacing: 12
+                        Label { text: Weather.temp + "°"; size: "title"; numeric: true; font.weight: Font.Light }
+                        ColumnLayout { Layout.fillWidth: true; spacing: 0
+                            Label { Layout.fillWidth: true; text: Weather.desc; font.weight: Font.Medium }
+                            Label { Layout.fillWidth: true; text: "En yüksek " + Weather.high + "° · en düşük " + Weather.low + "°"; size: "xs"; tier: "tertiary"; numeric: true } } }
+                    Row { Layout.fillWidth: true
+                        Repeater { model: Weather.hours
+                            Column { id: hr; required property var modelData
+                                width: wx.width / 4; spacing: 3
+                                Label { width: hr.width; horizontalAlignment: Text.AlignHCenter; text: hr.modelData.hour; size: "micro"; tier: "tertiary"; numeric: true }
+                                Icon { anchors.horizontalCenter: parent.horizontalCenter; name: hr.modelData.icon; size: 16; tone: Tokens.color("accent.tertiary") }
+                                Label { width: hr.width; horizontalAlignment: Text.AlignHCenter; text: hr.modelData.temp + "°"; size: "xs"; tier: "secondary"; numeric: true } } } }
                 }
             }
             Card {
@@ -162,7 +188,7 @@ Overlay {
                     Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 2.2 } }
                     clip: true
 
-                    Label { x: 12; y: 8; text: cell.index + 1; font.weight: Font.DemiBold; z: 2
+                    Label { x: 12; y: 8; text: cell.index + 1; numeric: true; font.weight: Font.DemiBold; z: 2
                             color: cell.active ? Tokens.color("accent.ink") : Tokens.color("text.tertiary") }
                     // pencereler: gerçek konum ve boyutlarıyla küçültülmüş
                     Repeater {
