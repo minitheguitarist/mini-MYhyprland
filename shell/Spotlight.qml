@@ -14,7 +14,7 @@ Overlay {
     property int sel: 0
     readonly property var actions: [
         { kind: "action", name: "Ayarlar", hint: "Görünüm, duvar kâğıdı, profiller", icon: "settings", run: () => { Store.settingsSection = "gorunum"; Store.open = "settings"; } },
-        { kind: "action", name: "Duvar kâğıdı", hint: "skwd-wall seçicisi · Super+W", icon: "image", run: () => { Store.close(); Store.run("skwd-wall-v2"); } },
+        { kind: "action", name: "Duvar kâğıdı", hint: "skwd-wall seçicisi · Super+W", icon: "image", run: () => Store.pickWallpaper() },
         { kind: "action", name: "Genel bakış", hint: "Super+D", icon: "overview", run: () => Store.open = "overview" },
         { kind: "action", name: "Kilitle", hint: "Super+L", icon: "lock", run: () => { Store.close(); Store.run("hyprlock"); } },
         { kind: "action", name: "Güç menüsü", hint: "Kapat, yeniden başlat, uyku", icon: "power", run: () => Store.open = "power" },

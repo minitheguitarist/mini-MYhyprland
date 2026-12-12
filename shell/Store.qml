@@ -73,6 +73,8 @@ Singleton {
     // ---- Hyprland'e komut ----
     function hypr(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
     function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]); }
+    // skwd-wall seçicisi: ekranı süren ekran kartında açan sarmalayıcıyla (hypr/bin/duvar-sec.sh).
+    function pickWallpaper() { close(); run('"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/bin/duvar-sec.sh"'); }
 
     // ---- palet / mod / doygunluk: belirteç üreticisini çalıştırır ----
     function setTheme(key, value) {

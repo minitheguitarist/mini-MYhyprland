@@ -22,7 +22,7 @@ Overlay {
     readonly property var keys: [
         ["Super", "Spotlight"], ["Super + D", "Genel bakış"], ["Super + Enter", "Terminal"], ["Super + E", "Dosya yöneticisi"],
         ["Super + Q", "Pencereyi kapat"], ["Super + F", "Tam ekran"], ["Super + Space", "Yüzen / döşeme"],
-        ["Super + Shift + I", "Bölme yönü"], ["Super + J / K", "Sonraki / önceki pencere"], ["Super + 1–9", "Çalışma alanı"],
+        ["Ctrl + Shift + Q", "Pencereyi zorla kapat"], ["Super + Shift + I", "Bölme yönü"], ["Super + J / K", "Sonraki / önceki pencere"], ["Super + 1–9", "Çalışma alanı"],
         ["Super + ← / →", "Önceki / sonraki alan"], ["Super + Tab, Alt + Tab", "Son kullanılan alan"], ["Super + tekerlek", "Alanlar arasında gezin"], ["Dört parmak yukarı", "Genel bakış"], ["Super + Shift + 1–9", "Pencereyi taşı ve git"],
         ["Super + Alt + 1–9", "Pencereyi sessizce taşı"], ["Super + ↑ / ↓", "Parlaklık"], ["Super + Shift + ↑ / ↓", "Ses"],
         ["Super + L", "Kilitle"], ["Super + N", "Kontrol paneli"], ["Super + A", "AI paneli (MY-DOT)"], ["Super + I", "Ayarlar"], ["Super + W", "Duvar kâğıdı seçici"],
@@ -145,7 +145,7 @@ Overlay {
                             Seg { options: [["skwd", "skwd-wall"], ["builtin", "Yerleşik"]]; value: Store.skwd ? "skwd" : "builtin"; onPicked: v => Store.s.wallpaperSource = v } }
                         Row2 { visible: Store.skwd; title: "Seçici"; desc: "Görsel, video ya da canlı sahne seçin. Kısayol: Super + W"
                             Btn { text: "Rastgele"; onClicked: Store.run("skwd-helm random") }
-                            Btn { text: "Seçiciyi aç"; primary: true; onClicked: { Store.close(); Store.run("skwd-wall-v2"); } } }
+                            Btn { text: "Seçiciyi aç"; primary: true; onClicked: Store.pickWallpaper() } }
                         Row2 { visible: !Store.skwd; title: "Mod"; desc: "Hareketli: sahne çok yavaş akar (pilde ve oyunda durur). Güne göre: saat dilimine göre palet seçer."
                             Seg { options: [["animated", "Hareketli"], ["manual", "Elle"], ["auto", "Güne göre"]]; value: Store.s.wallpaperMode; onPicked: v => Store.s.wallpaperMode = v } }
                         GridLayout {

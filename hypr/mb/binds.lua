@@ -17,6 +17,12 @@ end
 hl.bind(key("Return"), hl.dsp.exec_cmd(terminal), { description = "Terminal" })
 hl.bind(key("E"), hl.dsp.exec_cmd(files), { description = "Dosya yöneticisi" })
 hl.bind(key("Q"), hl.dsp.window.close(), { description = "Pencereyi kapat" })
+-- Zorla kapat: yanıt vermeyen uygulamanın sürecini doğrudan sonlandırır (kaydedilmemiş iş gider).
+hl.bind("CTRL + SHIFT + Q", function()
+    local w = hl.get_active_window()
+    local pid = w and tonumber(w.pid)
+    if pid and pid > 1 then hl.exec_cmd("kill -9 " .. pid) end
+end, { description = "Pencereyi zorla kapat" })
 hl.bind(key("F"), hl.dsp.window.fullscreen(), { description = "Tam ekran" })
 hl.bind(key("Space"), hl.dsp.window.float({ action = "toggle" }), { description = "Yüzen / döşeme" })
 hl.bind(key("SHIFT + I"), hl.dsp.layout("togglesplit"), { description = "Bölme yönünü değiştir" })
@@ -79,7 +85,9 @@ hl.bind(key("CTRL + G"), function()
     fps_on = not fps_on
     hl.config({ debug = { overlay = fps_on } })
 end, { description = "Kare hızı göstergesi (FPS)" })
-hl.bind(key("W"), hl.dsp.exec_cmd("skwd-wall-v2"), { description = "Duvar kâğıdı seçici (skwd-wall)" })
+-- Seçici, ekranı süren ekran kartında açılmalı; yoksa siyah görünür (bkz. hypr/bin/duvar-sec.sh).
+local picker = (debug.getinfo(1, "S").source:match("^@(.*)/mb/[^/]*$") or ".") .. "/bin/duvar-sec.sh"
+hl.bind(key("W"), hl.dsp.exec_cmd(picker), { description = "Duvar kâğıdı seçici (skwd-wall)" })
 hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"), { description = "Kilitle" })
 hl.bind(key("SHIFT + Space"), hl.dsp.exec_cmd("hyprctl switchxkblayout current next"), { description = "Klavye düzeni" })
 hl.bind(key("SHIFT + R"), hl.dsp.reload_config(), { description = "Yapılandırmayı yeniden yükle" })
