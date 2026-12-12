@@ -1,15 +1,24 @@
-// Morning Bliss kabuğu — giriş noktası (4.1 iskeleti: duvar kâğıdı ve bar).
-// Bu dizin ~/.config/quickshell/morningbliss olarak bağlanır.
+// Morning Bliss kabuğu — giriş noktası.
+// Bu dizin ~/.config/quickshell/morningbliss olarak bağlanır. Kısayollar Hyprland'den
+// `qs -c morningbliss ipc call mb <işlev>` ile gelir (hypr/mb/binds.lua).
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 ShellRoot {
-    Variants {
-        model: Quickshell.screens
-        Wallpaper {}
-    }
-    Variants {
-        model: Quickshell.screens
-        Bar {}
+    Variants { model: Quickshell.screens; Wallpaper {} }
+    Variants { model: Quickshell.screens; Bar {} }
+    Osd {}
+
+    IpcHandler {
+        target: "mb"
+        function toggle(name: string): void { Store.toggle(name); }
+        function close(): void { Store.close(); }
+        function settings(section: string): void { Store.settingsSection = section; Store.open = "settings"; }
+        function bar(): void { Store.s.barPosition = Store.s.barPosition === "top" ? "left" : "top"; }
+        function brightness(step: string): void { Sys.setBrightness(Sys.brightness + parseFloat(step)); }
+        function dnd(): void { Store.dnd = !Store.dnd; }
+        function perf(): void { Store.perfOverlay = !Store.perfOverlay; }
+        function game(state: string): void { Store.gameMode = state === "toggle" ? !Store.gameMode : state === "on"; }
     }
 }

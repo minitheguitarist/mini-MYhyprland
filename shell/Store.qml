@@ -1,0 +1,65 @@
+pragma Singleton
+
+// Kabuğun durumu: kalıcı ayarlar (settings.json) ve geçici arayüz durumu.
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+
+Singleton {
+    id: root
+
+    // ---- kalıcı ayarlar ----
+    readonly property alias s: adapter
+    FileView {
+        path: Quickshell.statePath("settings.json")
+        blockLoading: true
+        printErrors: false
+        onAdapterUpdated: writeAdapter()
+        onLoadFailed: writeAdapter()
+        JsonAdapter {
+            id: adapter
+            property string barPosition: "top"        // top | left
+            property string wallpaperMode: "manual"   // animated | manual | auto
+            property bool followMouse: true
+            property bool widgets: true
+            property bool nightLight: false
+            property bool gameAuto: true
+            property bool mobile60hz: true
+            property bool mobileStillWallpaper: true
+            property bool mobileReduceGlass: true
+            property string displayOverride: "auto"   // auto | dahili | harici | cift
+        }
+    }
+
+    // ---- geçici durum ----
+    property string open: ""          // "", panel, spotlight, overview, power, settings
+    property string settingsSection: "gorunum"
+    property bool dnd: false
+    property bool gameMode: false
+    property bool perfOverlay: false
+    property int missed: 0            // rahatsız etme / oyun sırasında kaçan bildirim sayısı
+
+    function toggle(name) { open = (open === name) ? "" : name; }
+    function close() { open = ""; }
+
+    // Odaktaki ekran (katmanlar orada açılır).
+    readonly property var focusedScreen: {
+        const m = Hyprland.focusedMonitor;
+        for (const s of Quickshell.screens) if (m && s.name === m.name) return s;
+        return Quickshell.screens[0] ?? null;
+    }
+
+    // ---- Hyprland'e komut ----
+    function hypr(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
+    function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]); }
+
+    // ---- palet / mod / doygunluk: belirteç üreticisini çalıştırır ----
+    function setTheme(key, value) {
+        themeProc.command = ["sh", "-c",
+            'cd "$(dirname "$(readlink -f "$1")")/.." && node tokens/build.mjs --' + key + ' "$2" && hyprctl reload',
+            "sh", Quickshell.shellPath("shell.qml"), value];
+        themeProc.running = true;
+    }
+    Process { id: themeProc }
+}
