@@ -13,6 +13,7 @@ ShellRoot {
     Osd {}
     NotificationPopups {}
     ControlPanel {}
+    MediaCard {}
     Spotlight {}
     PowerMenu {}
     Overview {}

@@ -12,6 +12,8 @@ Item {
     property real wavelength: 13
     property real maxAmplitude: 2.3
     property real stroke: 2
+    property real thumb: 3.2
+    property real speed: 0.16
 
     implicitWidth: 90
     implicitHeight: 14
@@ -31,7 +33,7 @@ Item {
     Timer {
         interval: 33; repeat: true
         running: root.playing && root.visible
-        onTriggered: { root.phase = (root.phase + 0.16) % (Math.PI * 2); canvas.requestPaint(); }
+        onTriggered: { root.phase = (root.phase + root.speed) % (Math.PI * 2); canvas.requestPaint(); }
     }
 
     Canvas {
@@ -41,13 +43,13 @@ Item {
         onPaint: {
             const ctx = getContext("2d");
             ctx.reset();
-            const pad = 4, w = width - pad * 2, mid = height / 2;
+            const pad = root.thumb + 1, w = width - pad * 2, mid = height / 2;
             const px = pad + w * Math.max(0, Math.min(1, root.shown));
             ctx.lineCap = "round"; ctx.lineJoin = "round";
             // kalan kısım
             ctx.strokeStyle = Qt.rgba(root.track.r, root.track.g, root.track.b, 0.55);
             ctx.lineWidth = root.stroke * 0.75;
-            ctx.beginPath(); ctx.moveTo(Math.min(px + 5, width - pad), mid); ctx.lineTo(width - pad, mid); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(Math.min(px + root.thumb + 2, width - pad), mid); ctx.lineTo(width - pad, mid); ctx.stroke();
             // çalınan kısım: uçlarda sönen dalga
             ctx.strokeStyle = root.tint;
             ctx.lineWidth = root.stroke;
@@ -60,7 +62,7 @@ Item {
             ctx.stroke();
             // tutamak
             ctx.fillStyle = root.tint;
-            ctx.beginPath(); ctx.arc(px, mid, 3.2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(px, mid, root.thumb, 0, Math.PI * 2); ctx.fill();
         }
     }
 }

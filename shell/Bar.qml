@@ -145,18 +145,33 @@ PanelWindow {
                 }
             }
             HoverHandler { id: mhov; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: if (Media.player) Media.player.togglePlaying() }
+            // Tıklama müzik kartını açar; orta tuş çal/duraklat.
+            TapHandler { onTapped: { Store.mediaAnchor = root.vertical ? music.y + root.gap : music.x + root.gap; Store.toggle("media"); } }
+            TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: if (Media.player) Media.player.togglePlaying() }
             WheelHandler { onWheel: e => { if (!Media.player) return; if (e.angleDelta.y < 0) Media.player.next(); else Media.player.previous(); } }
         }
 
         // ---- saat (orta) ----
         Column {
+            id: center
             anchors.centerIn: parent
             spacing: -2
-            Label {
+            Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.vertical ? Qt.formatDateTime(clock.date, "HH") : Qt.formatDateTime(clock.date, "HH:mm")
-                numeric: true; font.weight: Font.DemiBold
+                spacing: 9
+                Label {
+                    text: root.vertical ? Qt.formatDateTime(clock.date, "HH") : Qt.formatDateTime(clock.date, "HH:mm")
+                    numeric: true; font.weight: Font.DemiBold
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                // tarih: saatin yanında; tıklayınca takvimli genel bakış
+                Rectangle { visible: !root.vertical; width: 3; height: 3; radius: 1.5; color: Tokens.color("text.tertiary"); anchors.verticalCenter: parent.verticalCenter }
+                Label {
+                    visible: !root.vertical
+                    text: Qt.locale("tr_TR").toString(clock.date, "d MMMM ddd")
+                    size: "xs"; numeric: true; tier: "secondary"
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
             Label {
                 visible: root.vertical
@@ -165,6 +180,12 @@ PanelWindow {
                 numeric: true; font.weight: Font.DemiBold
                 tier: "secondary"
             }
+        }
+
+        Item {
+            anchors.fill: center; anchors.margins: -6
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: Store.toggle("overview") }
         }
 
         // ---- hava durumu: tıklayınca genel bakış ----
