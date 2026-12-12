@@ -16,6 +16,9 @@ PanelWindow {
     screen: modelData
 
     readonly property bool vertical: Store.s.barPosition === "left"
+    // Tepside gösterilmeyenler: barın kendi simgesiyle aynı işi görenler (ağ yöneticisi → Wi-Fi simgesi).
+    readonly property var trayHidden: ["nm-applet", "nm_applet"]
+    readonly property var trayItems: SystemTray.items.values.filter(i => !trayHidden.some(h => String(i.id || "").toLowerCase().includes(h)))
     readonly property var monitor: Hyprland.monitorFor(screen)
     readonly property int activeId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : 1
     // Ekran başına alan seti: dahili 1–9, harici 11–19 (hypr/mb/workspaces.lua ile aynı kural).
@@ -193,7 +196,7 @@ PanelWindow {
         // Sol tık: uygulamayı öne getirir. Sağ tık: uygulamanın menüsü. Orta tık: ikincil eylem. Tekerlek: uygulamaya iletilir.
         Grid {
             id: tray
-            visible: SystemTray.items.values.length > 0
+            visible: root.trayItems.length > 0
             flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
             rows: root.vertical ? -1 : 1
             columns: root.vertical ? 1 : -1
@@ -201,7 +204,7 @@ PanelWindow {
             x: root.vertical ? (parent.width - width) / 2 : (wx.visible ? wx.x : status.x) - width - 8
             y: root.vertical ? (wx.visible ? wx.y : status.y) - height - 8 : (parent.height - height) / 2
             Repeater {
-                model: SystemTray.items
+                model: root.trayItems
                 Rectangle {
                     id: ti
                     required property var modelData
