@@ -89,7 +89,8 @@ PanelWindow {
                                     Label { id: al; anchors.centerIn: parent; text: act.modelData.text; size: "xs"; font.weight: Font.Medium
                                             color: ah.hovered ? Tokens.color("text.onAccent") : Tokens.color("text.primary") }
                                     HoverHandler { id: ah; cursorShape: Qt.PointingHandCursor }
-                                    TapHandler { onTapped: { act.modelData.invoke(); Notifs.drop(card.modelData); } }
+                                    // Eylem bildirimi kapatabilir; kart yok olmadan önce bildirimi elde tut.
+                                    TapHandler { onTapped: { const n = card.modelData; act.modelData.invoke(); Notifs.drop(n); } }
                                 }
                             }
                         }

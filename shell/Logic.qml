@@ -27,7 +27,7 @@ Scope {
         const hz60 = mobile && Store.s.mobile60hz;
         const glass = mobile && Store.s.mobileReduceGlass;
         // Ayarlar → Ekranlar'da seçilen kip ve konumlar.
-        const prefs = Store.displayPrefs, q = v => '"' + String(v).replace(/[^A-Za-z0-9x@._-]/g, "") + '"';
+        const prefs = Store.displayPrefs, q = v => '"' + String(v).replace(/[^A-Za-z0-9x@._ +-]/g, "") + '"';
         const im = prefs.internal && prefs.internal.mode ? ", internal_mode = " + q(prefs.internal.mode) : "";
         const ext = [];
         for (const m of Hyprland.monitors.values) {

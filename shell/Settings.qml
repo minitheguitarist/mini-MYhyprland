@@ -8,7 +8,7 @@ import qs.ui
 Overlay {
     id: root
     name: "settings"
-    onShownChanged: if (shown) Hyprland.refreshMonitors()
+    onShownChanged: if (shown) { Hyprland.refreshMonitors(); Sys.refreshEdid(); }
     // Kip ya da konum değişince ekran bilgisi kısa bir gecikmeyle yeniden okunur.
     Connections { target: Store.s; function onDisplaysChanged() { reread.restart(); } }
     Timer { id: reread; interval: 1500; onTriggered: Hyprland.refreshMonitors() }
@@ -203,6 +203,11 @@ Overlay {
                                         if (at < 0 || m.slice(0, at) !== res) continue;
                                         const hz = parseFloat(m.slice(at + 1)), k = Math.round(hz);
                                         if (!best[k] || hz > best[k].hz) best[k] = { hz: hz, mode: m };
+                                    }
+                                    // Monitörün bildirdiği ama sistemin listeye almadığı kipler (bkz. Sys.edidModes).
+                                    for (const e of (Sys.edidModes[modelData.name] || [])) {
+                                        const k = Math.round(e.hz);
+                                        if (e.res === res && !best[k]) best[k] = { hz: e.hz, mode: e.mode };
                                     }
                                     return Object.keys(best).map(Number).sort((a, b) => b - a).slice(0, 5).map(k => [best[k].mode, k + " Hz"]);
                                 }

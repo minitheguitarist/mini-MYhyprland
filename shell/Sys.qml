@@ -109,6 +109,34 @@ Singleton {
             Quickshell.execDetached(["ddcutil", "--bus", String(root.target.bus), "setvcp", "10", String(Math.round(root.brightness * 100)), "--noverify"])
     }
 
+    // ---- EDID'deki ek kipler ----
+    // Bazı monitörler en yüksek kipini hatalı işaretler (örneğin "3B" bayrağıyla) ve çekirdek o kipi listeden atar;
+    // monitör 144 Hz olduğu halde en çok 120 Hz görünür. EDID'deki ayrıntılı zamanlamalar burada okunur ve
+    // Ayarlar → Ekranlar'da eksik olanlar elle tanımlı kip (modeline) olarak sunulur. edid-decode yoksa liste boş kalır.
+    property var edidModes: ({})      // bağlayıcı adı → [{ res, hz, mode }]
+    function refreshEdid() { edidProc.running = true; }
+    Process {
+        id: edidProc
+        running: true
+        command: ["sh", "-c", "command -v edid-decode >/dev/null || exit 0; for f in /sys/class/drm/card*-*/edid; do " +
+            "c=$(basename $(dirname $f)); c=${c#card*-}; edid-decode \"$f\" 2>/dev/null | awk -v c=\"$c\" '" +
+            "/DTD [0-9]+:/ { split($3,r,\"x\"); w=r[1]; h=r[2]; hz=$4; clk=0; for(i=1;i<=NF;i++) if($i==\"MHz\") clk=$(i-1); " +
+            "if ((getline) <= 0 || $1 != \"Hfront\") next; hf=$2; hs=$4; hb=$6; hp=$8; " +
+            "if ((getline) <= 0 || $1 != \"Vfront\") next; vf=$2; vs=$4; vb=$6; vp=$8; " +
+            "printf \"%s %dx%d %.2f modeline %.2f %d %d %d %d %d %d %d %d %shsync %svsync\\n\", c,w,h,hz,clk,w,w+hf,w+hf+hs,w+hf+hs+hb,h,h+vf,h+vf+vs,h+vf+vs+vb,(hp==\"P\"?\"+\":\"-\"),(vp==\"P\"?\"+\":\"-\") }'; done"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const map = {};
+                for (const line of text.split("\n")) {
+                    const m = line.match(/^(\S+) (\d+x\d+) ([\d.]+) (modeline .+)$/);
+                    if (!m) continue;
+                    (map[m[1]] = map[m[1]] || []).push({ res: m[2], hz: parseFloat(m[3]), mode: m[4] });
+                }
+                root.edidModes = map;
+            }
+        }
+    }
+
     // ---- klavye düzeni ----
     property string kbLayout: "TR"
     function shortLayout(name) {

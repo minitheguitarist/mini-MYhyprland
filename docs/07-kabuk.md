@@ -65,7 +65,7 @@ Prototipte olmayan, masaüstünde gerekli olanlar: pano geçmişi kaydı (`cliph
 
 ## 5b. Ekran ayarları (sonradan)
 
-Ayarlar → Ekranlar: her ekran için yenileme hızı, harici ekran için dahili ekrana göre konum (solda, sağda, üstte, altta). Tercihler ekranın tanımına göre saklanır ve ekran takıldığında, yapılandırma yenilendiğinde yeniden uygulanır (`mb.profile`). Pilde 60 Hz profili dahili ekrandaki seçimin önündedir. Gerçek donanımda 1080p harici ekranla (DP) 60 ↔ 120 Hz ve sağ ↔ sol geçişi doğrulandı.
+Ayarlar → Ekranlar: her ekran için yenileme hızı, harici ekran için dahili ekrana göre konum (solda, sağda, üstte, altta). Tercihler ekranın tanımına göre saklanır ve ekran takıldığında, yapılandırma yenilendiğinde yeniden uygulanır (`mb.profile`). Pilde 60 Hz profili dahili ekrandaki seçimin önündedir. Gerçek donanımda 1080p harici ekranla (DP) 60 ↔ 120 Hz ve sağ ↔ sol geçişi doğrulandı. Monitörün EDID'inde bulunup sistemin listeye almadığı kipler (`edid-decode` ile okunur) elle tanımlı kip olarak sunulur: bir çevirici üzerinden bağlanan 144 Hz monitörde 144 Hz böyle seçilebildi.
 
 ## 6. Sistemde değişenler
 

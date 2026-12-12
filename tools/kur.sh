@@ -50,6 +50,7 @@ PAKETLER=(
   kitty                        # uçbirim (Super + Enter)
   nodejs                       # belirteç üreticisi (tokens/build.mjs)
   brightnessctl ddcutil        # parlaklık: dahili ve harici ekran
+  v4l-utils                    # edid-decode: monitörün sistemce atlanan kiplerini bulur (Ayarlar → Ekranlar)
   playerctl                    # medya tuşları
   grim slurp wl-clipboard      # ekran görüntüsü, pano
   cliphist                     # pano geçmişi
