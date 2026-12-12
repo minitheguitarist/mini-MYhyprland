@@ -105,7 +105,9 @@ CSS ve JS içinde sabit renk ya da piksel değeri yoktur; hepsi `tokens/*.json` 
 
 - Üç durum: müzik yok, Cider çalıyor, telefon (KDE Connect) çalıyor. Gerçek masaüstünde öncelik Cider'dadır.
 - Sol altta "Prototip" denetimleri: müzik durumu, palet, doygunluk ve "kilitle → 5 sn → ekran kapanır → tuşla uyanır" akışı.
+- Bildirimler sağda kaydırılabilir bir sütundadır; "Prototip" kutusundan içerik gösterilebilir, gizlenebilir ya da sütun kapatılabilir, deneme bildirimi gönderilebilir.
+- Kilit açılışı iki aşamalıdır: parola alanı onay işaretine dönüşür ve halka yayılır; ardından içerik savrulur, örtü parola alanından büyüyen bir halkayla açılır ve alttaki (temsilî) masaüstü yerine oturur.
 - Parola klavyeden doğrudan yazılır. Deneme parolası `mini`; başka her şey "yanlış parola" sayılır.
 - Şarkılar, sanatçılar ve hava verisi uydurmadır; albüm kapakları sayfada çizilir.
 - Pencere küçükse sahne 1728×1080 kurulup sığacak kadar küçültülür; düzen gerçek ekrandakiyle aynı kalır.
-- Adres çubuğundan durum seçilebilir: `kilit.html?media=none|cider|phone&palette=seher|ayaz|kivrim|sedef&track=0..3`
+- Adres çubuğundan durum seçilebilir: `kilit.html?media=none|cider|phone&notifs=show|hidden|none&palette=seher|ayaz|kivrim|sedef&track=0..3`

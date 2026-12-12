@@ -13,6 +13,16 @@
     Buradaki şarkılar ve kapaklar uydurmadır; kapaklar tarayıcıda çizilir.
   -->
   <div id="lock" class="lock" data-media="cider" data-phase="shown" data-playing="1">
+    <!-- Kilidin altındaki masaüstü (temsilî): kilit açılırken ortaya çıkar. -->
+    <div class="desk" aria-hidden="true">
+      <canvas id="desk-wp" class="desk-wp" width="96" height="96"></canvas>
+      <div class="desk-bar"><i></i><i></i><i></i><b></b></div>
+      <div class="desk-win w1"><span></span></div>
+      <div class="desk-win w2"><span></span></div>
+    </div>
+
+    <!-- Örtü: kilit ekranının tamamı. Kilit açılınca parola alanından büyüyen bir halkayla açılır. -->
+    <div class="veil" id="veil">
     <div class="bg" aria-hidden="true">
       <canvas id="bg-a" class="bg-layer is-on" width="96" height="96"></canvas>
       <canvas id="bg-b" class="bg-layer" width="96" height="96"></canvas>
@@ -52,6 +62,11 @@
           <button class="ctl" id="b-next" type="button" aria-label="Sonraki şarkı"></button>
         </div>
       </section>
+
+      <section class="notifs" id="notifs" aria-label="Bildirimler">
+        <header><span id="notifs-title">Bildirimler</span><b id="notifs-count">0</b></header>
+        <div class="notifs-list" id="notifs-list" tabindex="0"></div>
+      </section>
     </main>
 
     <footer class="auth" id="auth">
@@ -64,17 +79,13 @@
       <div class="hint" id="hint"></div>
       <div class="sleep" id="sleep" hidden><i></i><span id="sleep-text"></span></div>
     </footer>
+    </div><!-- /veil -->
 
     <!-- Ekran kapalı: gerçekte yalnız siyah. Alttaki satır yalnız prototip notudur. -->
     <div class="screen-off" id="screen-off" aria-hidden="true"><span>ekran kapalı · bir tuşa basın <em>(prototip notu)</em></span></div>
 
     <div class="unlocked" id="unlocked" hidden>
-      <div class="unlocked-card">
-        <div class="unlocked-icon" id="unlocked-icon"></div>
-        <b>Kilit açıldı</b>
-        <span>Burada masaüstünüz görünür.</span>
-        <button type="button" id="b-relock">Yeniden kilitle <kbd>Super</kbd> + <kbd>L</kbd></button>
-      </div>
+      <button type="button" id="b-relock">Yeniden kilitle <kbd>Super</kbd> + <kbd>L</kbd></button>
     </div>
   </div>
 
@@ -85,6 +96,8 @@
       <div class="proto-row"><span>Müzik</span><div class="seg" id="seg-media"></div></div>
       <div class="proto-row"><span>Palet</span><div class="seg" id="seg-palette"></div></div>
       <div class="proto-row"><span>Doygunluk</span><div class="seg" id="seg-sat"></div></div>
+      <div class="proto-row"><span>Bildirim</span><div class="seg" id="seg-notifs"></div></div>
+      <div class="proto-row"><span></span><button type="button" class="proto-btn" id="b-notify">Yeni bildirim gönder</button></div>
       <div class="proto-row"><span>Akış</span>
         <button type="button" class="proto-btn" id="b-lock">Kilitle: 5 sn sonra ekran kapansın</button>
       </div>

@@ -15,7 +15,8 @@
     palette: T.order[0], sat: 'soft',
     media: 'cider',          // none | cider | phone
     track: 0, playing: true, pos: 74,
-    pw: '', phase: 'shown',  // entering | shown | typing | checking | wrong | unlocked
+    pw: '', phase: 'shown',  // entering | shown | typing | checking | wrong | success | unlocked
+    notifs: 'show',          // show | hidden (içerik gizli) | none
     autoOff: false, idle: 0, idleStart: 0, off: false,
   };
   const PASSWORD = 'mini';
@@ -45,6 +46,41 @@
     hours: [['16:00', 'cloudSun', 9], ['17:00', 'cloud', 8], ['18:00', 'rain', 7], ['19:00', 'rain', 7]],
     other: { place: 'Ankara', icon: 'snow', temp: 1, desc: 'Karlı' },
   };
+
+  // Bildirimler: en yenisi üstte. Kişiler ve içerik uydurmadır.
+  const NOTES = [
+    { app: 'Telefon', icon: 'bell', tone: 'var(--accent-primary)', time: '16:48', title: 'Zeynep', body: 'Akşam maça geliyor musun? Saha 21:00 için ayrıldı.' },
+    { app: 'Takvim', icon: 'calendar', tone: 'var(--accent-tertiary)', time: '16:30', title: 'Yarın 10:00 · Proje toplantısı', body: 'Hatırlatma: sunum dosyasını gönder.' },
+    { app: 'Zen', icon: 'globe', tone: 'var(--accent-secondary)', time: '16:12', title: 'İndirme tamamlandı', body: 'ders-notlari-hafta-9.pdf' },
+    { app: 'Sistem', icon: 'restart', tone: 'var(--accent-warm)', time: '15:57', title: 'Güncellemeler hazır', body: '12 paket güncellenebilir.' },
+    { app: 'Telefon', icon: 'bell', tone: 'var(--accent-primary)', time: '15:40', title: 'Kargo', body: 'Paketiniz dağıtıma çıktı, bugün teslim edilecek.' },
+    { app: 'Steam', icon: 'gamepad', tone: 'var(--accent-tertiary)', time: '15:21', title: 'Arkadaşın çevrimiçi', body: 'Emre oyuna girdi.' },
+    { app: 'Pil', icon: 'bolt', tone: 'var(--state-success)', time: '14:50', title: 'Şarj tamamlandı', body: 'Pil %100.' },
+  ];
+  const EXTRA = [
+    { app: 'Telefon', icon: 'bell', tone: 'var(--accent-primary)', title: 'Zeynep', body: 'Tamam, kapıda buluşuruz.' },
+    { app: 'Takvim', icon: 'calendar', tone: 'var(--accent-tertiary)', title: '15 dakika sonra · Ara', body: 'Danışman görüşmesi.' },
+    { app: 'Zen', icon: 'globe', tone: 'var(--accent-secondary)', title: 'Yeni e-posta', body: 'Staj başvurunuz hakkında' },
+  ];
+  let extra = 0, newest = null;
+  function renderNotes() {
+    lock.dataset.notifs = state.notifs === 'none' ? '0' : '1';
+    const hide = state.notifs === 'hidden';
+    $('#notifs-count').textContent = NOTES.length;
+    $('#notifs-list').innerHTML = NOTES.length ? NOTES.map((n) => `<article class="note${n === newest ? ' is-new' : ''}">
+        <span class="note-icon" style="--tone:${n.tone}">${icon(n.icon)}</span>
+        <div><div class="note-app"><span>${n.app}</span><time>${n.time}</time></div>
+        <div class="note-title">${hide ? 'Yeni bildirim' : n.title}</div>
+        ${hide ? '' : `<div class="note-body">${n.body}</div>`}</div></article>`).join('') : '<div class="notifs-empty">Yeni bildirim yok</div>';
+    newest = null;
+  }
+  function pushNote() {
+    const d = new Date(), n = Object.assign({ time: pad(d.getHours()) + ':' + pad(d.getMinutes()) }, EXTRA[extra++ % EXTRA.length]);
+    NOTES.unshift(n); newest = n;
+    if (state.notifs === 'none') state.notifs = 'show';
+    renderNotes(); $('#notifs-list').scrollTop = 0;
+    activity();                                                       // yeni bildirim ekranı uyandırır
+  }
 
   // ---------------- kapak çizimi ----------------
   function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -95,7 +131,7 @@
 
   // ---------------- arka plan ----------------
   const bgA = $('#bg-a'), bgB = $('#bg-b');
-  let bgFront = bgA;
+  let bgFront = bgA, bgReady = false;
   function paintIdleBackground(ctx, S) {
     // Müzik yokken: paletin vurgu renklerinden yumuşak bir şafak ışığı (gerçekte bulanık duvar kâğıdı da olabilir).
     const c = T.palettes[state.palette].sets.dark[state.sat];
@@ -108,11 +144,16 @@
     }
     ctx.globalAlpha = 1;
   }
+  function paintDesk() { const c = $('#desk-wp'); paintIdleBackground(c.getContext('2d'), c.width); }
   function setBackground() {
     const back = bgFront === bgA ? bgB : bgA, ctx = back.getContext('2d'), S = back.width;
     ctx.clearRect(0, 0, S, S);
     if (state.media === 'none') paintIdleBackground(ctx, S);
     else ctx.drawImage($('#cover'), 0, 0, S, S);
+    if (!bgReady) {                      // ilk çizim geçişsiz: sayfa açılır açılmaz arka plan yerinde olsun
+      bgReady = true; back.style.transition = bgFront.style.transition = 'none';
+      requestAnimationFrame(() => requestAnimationFrame(() => { back.style.transition = bgFront.style.transition = ''; }));
+    }
     back.classList.add('is-on'); bgFront.classList.remove('is-on'); bgFront = back;
   }
 
@@ -209,6 +250,7 @@
     const parts = [];
     if (state.phase === 'wrong') parts.push('<span class="bad">Yanlış parola. Yeniden deneyin.</span>');
     else if (state.phase === 'checking') parts.push('Denetleniyor…');
+    else if (state.phase === 'success' || state.phase === 'unlocked') parts.push('Hoş geldiniz');
     else if (state.phase === 'typing') parts.push('Enter ile aç · Esc ile temizle');
     else parts.push('Kilidi açmak için yazmaya başlayın');
     if (caps) parts.push('<span class="warn">Caps Lock açık</span>');
@@ -221,12 +263,17 @@
     clearTimeout(timer);
     timer = setTimeout(() => {
       state.pw = '';
-      if (ok) { setPhase('unlocked'); $('#unlocked').hidden = false; $('#unlocked-icon').innerHTML = icon('check'); state.autoOff = false; renderSleep(); }
+      if (ok) {
+        // Önce onay (alan işarete dönüşür, halka yayılır), ardından örtü açılır.
+        state.autoOff = false; renderSleep();
+        $('.avatar').innerHTML = icon('check'); setPhase('success');
+        timer = setTimeout(() => { setPhase('unlocked'); $('#unlocked').hidden = false; }, 560);
+      }
       else { setPhase('wrong'); timer = setTimeout(() => { if (state.phase === 'wrong') setPhase('shown'); }, 1800); }
     }, 650);
   }
   function relock(withOff) {
-    $('#unlocked').hidden = true; state.pw = ''; state.off = false; lock.dataset.off = '0';
+    $('#unlocked').hidden = true; state.pw = ''; state.off = false; lock.dataset.off = '0'; $('.avatar').textContent = 'm'; clearTimeout(timer);
     setPhase('entering');
     requestAnimationFrame(() => requestAnimationFrame(() => setPhase('shown')));
     state.autoOff = !!withOff; state.idle = 0; state.idleStart = performance.now(); renderSleep();
@@ -253,7 +300,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;                   // tarayıcı kısayolları
     caps = e.getModifierState && e.getModifierState('CapsLock');
     if (activity()) { e.preventDefault(); return; }                   // ilk tuş yalnız ekranı uyandırır
-    if (state.phase === 'unlocked' || state.phase === 'checking' || state.phase === 'entering') return;
+    if (['unlocked', 'success', 'checking', 'entering'].includes(state.phase)) return;
     if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
     if (e.key === 'Escape') { state.pw = ''; setPhase('shown'); return; }
     if (e.key === 'Backspace') { e.preventDefault(); state.pw = state.pw.slice(0, -1); setPhase(state.pw ? 'typing' : 'shown'); return; }
@@ -282,6 +329,7 @@
   const q = new URLSearchParams(location.search);
   if (['none', 'cider', 'phone'].includes(q.get('media'))) state.media = q.get('media');
   if (T.palettes[q.get('palette')]) state.palette = q.get('palette');
+  if (['show', 'hidden', 'none'].includes(q.get('notifs'))) state.notifs = q.get('notifs');
   if (q.get('track')) state.track = Math.max(0, Math.min(TRACKS.length - 1, Number(q.get('track')) || 0));
 
   function seg(el, options, get, set) {
@@ -290,7 +338,9 @@
     draw();
   }
   seg($('#seg-media'), [['none', 'Yok'], ['cider', 'Cider'], ['phone', 'Telefon']], () => state.media, (v) => { state.media = v; renderMedia(true); });
-  seg($('#seg-palette'), T.order.map((id) => [id, T.palettes[id].name]), () => state.palette, (v) => { state.palette = v; applyTokens(); renderMedia(false); });
+  seg($('#seg-palette'), T.order.map((id) => [id, T.palettes[id].name]), () => state.palette, (v) => { state.palette = v; applyTokens(); renderMedia(false); paintDesk(); });
+  seg($('#seg-notifs'), [['show', 'Göster'], ['hidden', 'İçerik gizli'], ['none', 'Yok']], () => state.notifs, (v) => { state.notifs = v; renderNotes(); });
+  $('#b-notify').addEventListener('click', pushNote);
   seg($('#seg-sat'), [['soft', 'Yumuşak'], ['vivid', 'Canlı']], () => state.sat, (v) => { state.sat = v; applyTokens(); renderMedia(false); });
 
   // ---------------- döngüler ----------------
@@ -323,8 +373,8 @@
   addEventListener('resize', fit); fit();
   if (innerHeight < 720) { $('#proto').classList.add('is-closed'); $('#proto-toggle').setAttribute('aria-expanded', 'false'); }
 
-  applyTokens(); renderTop(); renderClock(); renderCalendar(); renderWeather(); renderMedia(false); renderAuth();
+  applyTokens(); renderTop(); renderClock(); renderCalendar(); renderWeather(); renderNotes(); renderMedia(false); paintDesk(); renderAuth();
   setInterval(renderClock, 1000);
   requestAnimationFrame(frame);
-  window.MB.lock = { state, relock, skip, setPhase };   // konsoldan deneme için
+  window.MB.lock = { state, relock, skip, setPhase, pushNote };   // konsoldan deneme için
 })();
