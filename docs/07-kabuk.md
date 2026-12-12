@@ -67,6 +67,10 @@ Prototipte olmayan, masaüstünde gerekli olanlar: pano geçmişi kaydı (`cliph
 
 Ayarlar → Ekranlar: her ekran için yenileme hızı, harici ekran için dahili ekrana göre konum (solda, sağda, üstte, altta). Tercihler ekranın tanımına göre saklanır ve ekran takıldığında, yapılandırma yenilendiğinde yeniden uygulanır (`mb.profile`). Pilde 60 Hz profili dahili ekrandaki seçimin önündedir. Gerçek donanımda 1080p harici ekranla (DP) 60 ↔ 120 Hz ve sağ ↔ sol geçişi doğrulandı. Monitörün EDID'inde bulunup sistemin listeye almadığı kipler (`edid-decode` ile okunur) elle tanımlı kip olarak sunulur: bir çevirici üzerinden bağlanan 144 Hz monitörde 144 Hz böyle seçilebildi.
 
+## 5c. Sistem tepsisi (sonradan)
+
+Bar'da hava durumunun solunda, arka planda çalışan uygulamaların simgeleri (`Quickshell.Services.SystemTray`). Sol tık uygulamayı öne getirir, sağ tık uygulamanın kendi menüsünü kabuğun görünümüyle açar (`shell/TrayMenu.qml`, alt menüler satırın altında açılır), orta tık ikincil eylem, tekerlek uygulamaya iletilir. Kabuk tepsi sunucusunu kendisi kaydeder; kabuktan önce açılmış bazı uygulamalar simgelerini ancak yeniden başlatılınca gösterir.
+
 ## 6. Sistemde değişenler
 
 - `~/.config/hypr` ve `~/.config/quickshell/morningbliss` depoya bağlı (bkz. 06-iskelet.md §5).

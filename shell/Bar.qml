@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Networking
+import Quickshell.Services.SystemTray
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.ui
@@ -186,6 +187,45 @@ PanelWindow {
             anchors.fill: center; anchors.margins: -6
             HoverHandler { cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: Store.toggle("overview") }
+        }
+
+        // ---- sistem tepsisi: arka planda çalışan uygulamalar (Cider, Steam, …) ----
+        // Sol tık: uygulamayı öne getirir. Sağ tık: uygulamanın menüsü. Orta tık: ikincil eylem. Tekerlek: uygulamaya iletilir.
+        Grid {
+            id: tray
+            visible: SystemTray.items.values.length > 0
+            flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+            rows: root.vertical ? -1 : 1
+            columns: root.vertical ? 1 : -1
+            spacing: 4
+            x: root.vertical ? (parent.width - width) / 2 : (wx.visible ? wx.x : status.x) - width - 8
+            y: root.vertical ? (wx.visible ? wx.y : status.y) - height - 8 : (parent.height - height) / 2
+            Repeater {
+                model: SystemTray.items
+                Rectangle {
+                    id: ti
+                    required property var modelData
+                    width: 24; height: 24; radius: 8
+                    color: th.hovered || (Store.open === "tray" && Store.trayItem === modelData) ? Tokens.color("surface.shellHover") : "transparent"
+                    scale: th.hovered ? 1.1 : 1
+                    Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 2.4 } }
+                    IconImage { anchors.centerIn: parent; source: ti.modelData.icon; implicitSize: 16
+                                opacity: ti.modelData.status === Status.Passive ? 0.6 : 1 }
+                    Rectangle { visible: ti.modelData.status === Status.NeedsAttention; width: 6; height: 6; radius: 3; color: Tokens.color("accent.warm")
+                                anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 2 }
+                    function menu() {
+                        const p = ti.mapToItem(body, ti.width / 2, ti.height / 2);
+                        Store.trayAnchor = (root.vertical ? p.y : p.x) + root.gap;
+                        if (Store.open === "tray" && Store.trayItem === ti.modelData) { Store.close(); return; }
+                        Store.trayItem = ti.modelData; Store.open = "tray";
+                    }
+                    HoverHandler { id: th; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { acceptedButtons: Qt.LeftButton; onTapped: { if (ti.modelData.onlyMenu) ti.menu(); else ti.modelData.activate(); } }
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: ti.menu() }
+                    TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: ti.modelData.secondaryActivate() }
+                    WheelHandler { onWheel: e => ti.modelData.scroll(e.angleDelta.y, false) }
+                }
+            }
         }
 
         // ---- hava durumu: tıklayınca genel bakış ----

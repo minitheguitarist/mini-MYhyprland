@@ -46,6 +46,8 @@ Singleton {
     property bool dnd: false
     property bool gameMode: false
     property string panelSection: ""  // kontrol panelinde açık liste: "", wifi, bt
+    property var trayItem: null        // sağ tık menüsü açık olan tepsi öğesi
+    property real trayAnchor: 0        // menünün açılacağı konum (simgenin ortası)
     property real mediaAnchor: 0      // müzik kartının açılacağı konum (bar çipinin başı)
     // skwd-wall kurulu mu (Logic.qml denetler). Kurulu değilse kaynak ne seçilirse seçilsin kabuk kendi sahnesini çizer.
     property bool skwdAvailable: true

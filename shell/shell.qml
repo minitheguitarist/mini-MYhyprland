@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.SystemTray
 
 ShellRoot {
     Variants { model: Quickshell.screens; Wallpaper {} }
@@ -14,6 +15,7 @@ ShellRoot {
     NotificationPopups {}
     ControlPanel {}
     MediaCard {}
+    TrayMenu {}
     Spotlight {}
     PowerMenu {}
     Overview {}
@@ -23,6 +25,12 @@ ShellRoot {
     IpcHandler {
         target: "mb"
         function toggle(name: string): void { Store.toggle(name); }
+        // n. tepsi öğesinin menüsünü açar (kısayola bağlanabilir; denemede de kullanılır).
+        function tray(n: string): void {
+            const list = SystemTray.items.values, i = parseInt(n) || 0;
+            if (i < 0 || i >= list.length) return;
+            Store.trayItem = list[i]; Store.trayAnchor = Store.focusedScreen ? Store.focusedScreen.width - 300 : 800; Store.open = "tray";
+        }
         function panel(section: string): void { Store.panelSection = section; Store.open = "panel"; }
         function close(): void { Store.close(); }
         function settings(section: string): void { Store.settingsSection = section; Store.open = "settings"; }
