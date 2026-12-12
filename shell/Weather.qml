@@ -1,7 +1,8 @@
 pragma Singleton
 
 // Hava durumu (Open-Meteo; anahtar ve hesap gerektirmez).
-// Konum ~/.config/morningbliss/konum.json dosyasından okunur: { "name": "...", "lat": 0.0, "lon": 0.0 }.
+// Konum ~/.config/morningbliss/konum.json dosyasından okunur: { "name": "...", "lat": 0.0, "lon": 0.0 }
+// ya da böyle nesnelerin listesi. İlk konum ana konumdur; diğerleri genel bakışta kısa satır olarak görünür.
 // Dosya depoda değildir; tools/kur.sh konum ile yazılır. Dosya yoksa ya da ayar kapalıysa hiçbir istek yapılmaz.
 // Servise yalnız iki ondalığa yuvarlanmış enlem ve boylam gider (yaklaşık 1 km).
 import QtQuick
@@ -11,8 +12,21 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    property var loc: null
-    property var data: null
+    property var locs: []          // bütün konumlar
+    property var all: []           // her konumun cevabı (aynı sırada)
+    readonly property var loc: locs.length ? locs[0] : null
+    readonly property var data: all.length ? all[0] : null
+    // Ana konum dışındakiler: kısa özet.
+    readonly property var others: {
+        const out = [];
+        for (let i = 1; i < locs.length && i < all.length; i++) {
+            const d = all[i];
+            out.push({ place: locs[i].name, temp: Math.round(d.current.temperature_2m), desc: describe(d.current.weather_code),
+                       icon: iconFor(d.current.weather_code, d.current.is_day),
+                       high: Math.round(d.daily.temperature_2m_max[0]), low: Math.round(d.daily.temperature_2m_min[0]) });
+        }
+        return out;
+    }
     readonly property bool enabled: Store.s.weather && loc !== null
     readonly property bool ready: enabled && data !== null
     readonly property string place: loc ? loc.name : ""
@@ -60,14 +74,14 @@ Singleton {
 
     function refresh() {
         if (!enabled || fetch.running) return;
-        const lat = Number(loc.lat).toFixed(2), lon = Number(loc.lon).toFixed(2);
+        const lat = locs.map(l => Number(l.lat).toFixed(2)).join(","), lon = locs.map(l => Number(l.lon).toFixed(2)).join(",");
         fetch.command = ["curl", "-sf", "--max-time", "15",
             "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
             "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day" +
             "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2"];
         fetch.running = true;
     }
-    onEnabledChanged: { if (enabled) refresh(); else data = null; }
+    onEnabledChanged: { if (enabled) refresh(); else all = []; }
 
     FileView {
         path: Quickshell.env("HOME") + "/.config/morningbliss/konum.json"
@@ -77,18 +91,22 @@ Singleton {
         onLoaded: {
             try {
                 const j = JSON.parse(text());
-                root.loc = (isFinite(j.lat) && isFinite(j.lon)) ? j : null;
-            } catch (e) { root.loc = null; }
-            root.data = null;
+                root.locs = (Array.isArray(j) ? j : [j]).filter(l => l && isFinite(l.lat) && isFinite(l.lon)).slice(0, 4);
+            } catch (e) { root.locs = []; }
+            root.all = [];
             root.refresh();
         }
-        onLoadFailed: root.loc = null
+        onLoadFailed: root.locs = []
     }
     Process {
         id: fetch
         stdout: StdioCollector {
             onStreamFinished: {
-                try { const j = JSON.parse(text); if (j.current && j.hourly && j.daily) root.data = j; }
+                // Tek konumda nesne, birden çok konumda liste döner.
+                try {
+                    const j = JSON.parse(text), list = Array.isArray(j) ? j : [j];
+                    if (list.length === root.locs.length && list.every(d => d.current && d.hourly && d.daily)) root.all = list;
+                }
                 catch (e) { /* ağ yok ya da yarım cevap: eski veri kalır, sonraki turda yeniden denenir */ }
             }
         }

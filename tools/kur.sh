@@ -2,7 +2,9 @@
 # Morning Bliss kurulumu: eksik paketler, sistem yazı tipi düzeni, Qt/Dolphin teması, hava durumu konumu.
 #
 #   tools/kur.sh                 bütün adımlar
-#   tools/kur.sh konum           yalnız konumu yeniden seç
+#   tools/kur.sh konum           ana konumu yeniden seç
+#   tools/kur.sh konumekle       ikinci (en çok dördüncü) bir konum ekle
+#   tools/kur.sh konumsil        ek konumları sil, yalnız ana konum kalsın
 #   tools/kur.sh yazi qt         yalnız seçilen adımlar
 #
 # Adımlar: paket  yazi  qt  dolphin  mangohud  konum
@@ -168,11 +170,14 @@ adim_mangohud() {
   bilgi "Steam'de oyunun başlatma seçeneği: mangohud %command%   (göster/gizle: Sağ Shift + F12)"
 }
 
-adim_konum() {
-  baslik "Hava durumu konumu"
-  local dosya="$ayar/morningbliss/konum.json"
-  [ -f "$dosya" ] && bilgi "Şu anki: $(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1])).name)' "$dosya" 2>/dev/null || echo '?')"
+# $1: "degistir" ana konumu yeniden seçer (ek konumlar kalır); "ekle" listeye bir konum daha ekler (en çok 4).
+konum_sec() {
+  local kip="$1" dosya="$ayar/morningbliss/konum.json"
+  [ -f "$dosya" ] && bilgi "Şu anki: $(node -e '
+    const j = JSON.parse(require("fs").readFileSync(process.argv[1]));
+    console.log((Array.isArray(j) ? j : [j]).map((x) => x.name).join("  ·  "));' "$dosya" 2>/dev/null || echo '?')"
   if [ ! -t 0 ]; then bilgi "Etkileşimli uçbirim yok; atlandı."; return; fi
+  if [ "$kip" = ekle ] && [ ! -f "$dosya" ]; then kip=degistir; fi
   bilgi "Yazdığınız ad arama için open-meteo.com'a gönderilir; seçtiğiniz konum yalnız bu bilgisayarda,"
   bilgi "$dosya dosyasında durur (depoya girmez). Hava durumu isterken koordinat yaklaşık 1 km'ye yuvarlanır."
   local ad; read -r -p "  Şehir ya da ilçe (boş bırakırsanız atlanır): " ad
@@ -187,22 +192,41 @@ adim_konum() {
   printf '%s\n' "$liste" | sed 's/^/    /'
   local sec; read -r -p "  Numara [1]: " sec; sec="${sec:-1}"
   local json; json="$(node -e '
-    const x = (JSON.parse(process.argv[1]).results || [])[Number(process.argv[2]) - 1];
+    const fs = require("fs");
+    const [cevap, sec, kip, dosya] = process.argv.slice(1);
+    const x = (JSON.parse(cevap).results || [])[Number(sec) - 1];
     if (!x) process.exit(1);
     const name = [x.name, x.admin1].filter((v, j, a) => v && a.indexOf(v) === j).join(", ");
-    console.log(JSON.stringify({ name, lat: Number(x.latitude.toFixed(2)), lon: Number(x.longitude.toFixed(2)) }, null, 2));
-  ' "$cevap" "$sec")" || { bilgi "Geçersiz seçim."; return; }
+    const yeni = { name, lat: Number(x.latitude.toFixed(2)), lon: Number(x.longitude.toFixed(2)) };
+    let eski = [];
+    try { const j = JSON.parse(fs.readFileSync(dosya)); eski = Array.isArray(j) ? j : [j]; } catch {}
+    eski = eski.filter((l) => l.name !== yeni.name);
+    const hepsi = (kip === "ekle" ? [...eski, yeni] : [yeni, ...eski.slice(1)]).slice(0, 4);
+    console.log(JSON.stringify(hepsi, null, 2));
+  ' "$cevap" "$sec" "$kip" "$dosya")" || { bilgi "Geçersiz seçim."; return; }
   mkdir -p "$(dirname "$dosya")"
   printf '%s\n' "$json" > "$dosya"
   bilgi "Kaydedildi. Kabuk kendiliğinden günceller; kapatmak için Ayarlar → Hava durumu."
+}
+
+adim_konum() { baslik "Hava durumu konumu"; konum_sec degistir; }
+adim_konumekle() { baslik "Hava durumu: konum ekle"; konum_sec ekle; }
+adim_konumsil() {
+  baslik "Hava durumu: ek konumları sil"
+  local dosya="$ayar/morningbliss/konum.json"
+  [ -f "$dosya" ] || { bilgi "Konum yok."; return; }
+  node -e '
+    const fs = require("fs"); const j = JSON.parse(fs.readFileSync(process.argv[1]));
+    fs.writeFileSync(process.argv[1], JSON.stringify((Array.isArray(j) ? j : [j]).slice(0, 1), null, 2) + "\n");' "$dosya"
+  bilgi "Yalnız ana konum bırakıldı."
 }
 
 adimlar=("$@")
 [ ${#adimlar[@]} -gt 0 ] || adimlar=(paket yazi qt dolphin mangohud konum)
 for a in "${adimlar[@]}"; do
   case "$a" in
-    paket|yazi|qt|dolphin|mangohud|konum) "adim_$a" ;;
-    *) echo "Bilinmeyen adım: $a (paket yazi qt dolphin mangohud konum)" >&2; exit 1 ;;
+    paket|yazi|qt|dolphin|mangohud|konum|konumekle|konumsil) "adim_$a" ;;
+    *) echo "Bilinmeyen adım: $a (paket yazi qt dolphin mangohud konum konumekle konumsil)" >&2; exit 1 ;;
   esac
 done
 

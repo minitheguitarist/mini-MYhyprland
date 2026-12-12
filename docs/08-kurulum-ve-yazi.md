@@ -59,4 +59,6 @@ Sınırlar:
 - Dosya yoksa ya da Ayarlar → Hava durumu kapalıysa hiçbir istek yapılmaz.
 - Servise giden: seçim sırasında yazılan yer adı; sonrasında iki ondalığa yuvarlanmış koordinat (yaklaşık 1 km).
 
-Deneme oturumunda geçici bir örnek konumla sınandı; dosya sonra silindi.
+Birden çok konum: `tools/kur.sh konumekle` listeye bir konum daha ekler (en çok dört), `tools/kur.sh konumsil` yalnız ana konumu bırakır. İlk konum ana konumdur (saatlik tahmin ve masaüstü satırı); diğerleri genel bakıştaki kartın altında kısa satır olarak görünür. Hepsi tek istekte alınır.
+
+Deneme oturumunda örnek konumlarla sınandı.

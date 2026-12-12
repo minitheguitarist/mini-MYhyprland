@@ -125,6 +125,16 @@ Overlay {
                                 Label { width: hr.width; horizontalAlignment: Text.AlignHCenter; text: hr.modelData.hour; size: "micro"; tier: "tertiary"; numeric: true }
                                 Icon { anchors.horizontalCenter: parent.horizontalCenter; name: hr.modelData.icon; size: 16; tone: Tokens.color("accent.tertiary") }
                                 Label { width: hr.width; horizontalAlignment: Text.AlignHCenter; text: hr.modelData.temp + "°"; size: "xs"; tier: "secondary"; numeric: true } } } }
+                    // diğer konumlar
+                    Rectangle { Layout.fillWidth: true; height: 1; color: Tokens.color("border.subtle"); visible: Weather.others.length > 0 }
+                    Repeater { model: Weather.others
+                        RowLayout { id: ot; required property var modelData
+                            Layout.fillWidth: true; spacing: 8
+                            Icon { name: ot.modelData.icon; size: 16; tone: Tokens.color("accent.tertiary") }
+                            ColumnLayout { Layout.fillWidth: true; spacing: 0
+                                Label { Layout.fillWidth: true; text: ot.modelData.place; size: "xs"; font.weight: Font.Medium }
+                                Label { Layout.fillWidth: true; text: ot.modelData.desc + " · " + ot.modelData.high + "° / " + ot.modelData.low + "°"; size: "micro"; tier: "tertiary"; numeric: true } }
+                            Label { text: ot.modelData.temp + "°"; size: "lg"; numeric: true } } }
                 }
             }
             Card {
