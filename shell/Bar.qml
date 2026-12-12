@@ -1,11 +1,12 @@
 // Bar: yüzen, opak siyah. Üstte yatay ya da solda dikey. Tam ekranda Hyprland katmanı kendisi gizler.
-// İçerik: çalışma alanları · çalan müzik (ilerleme animasyonlu) · saat · klavye, ağ, ses, pil.
+// İçerik: çalışma alanları (romen rakamı) · çalan müzik (kapak, dalgalı ilerleme) · saat · hava · klavye, ağ, ses, pil.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs.ui
 
 PanelWindow {
@@ -62,7 +63,8 @@ PanelWindow {
                     readonly property int wsId: root.offset + index + 1
                     readonly property bool active: root.activeId === wsId
                     readonly property bool occupied: Hyprland.workspaces.values.some(w => w.id === wsId)
-                    readonly property real len: active ? 30 : 22
+                    readonly property var roman: ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]
+                    readonly property real len: root.vertical ? (active ? 30 : 22) : Math.max(22, num.implicitWidth + 12) + (active ? 8 : 0)
 
                     implicitWidth: root.vertical ? 22 : len
                     implicitHeight: root.vertical ? len : 22
@@ -73,9 +75,10 @@ PanelWindow {
                     Behavior on color { ColorAnimation { duration: 140 } }
 
                     Label {
+                        id: num
                         anchors.centerIn: parent
-                        text: chip.index + 1
-                        size: "xs"; numeric: true
+                        text: chip.roman[chip.index]
+                        size: root.vertical ? "micro" : "xs"
                         font.weight: chip.active ? Font.DemiBold : Font.Medium
                         color: chip.active ? Tokens.color("text.onAccent")
                              : chip.occupied ? Tokens.color("text.primary") : Tokens.color("text.tertiary")
@@ -94,64 +97,56 @@ PanelWindow {
             }
         }
 
-        // ---- çalan müzik ----
+        // ---- çalan müzik: kapak, ad ve dalgalı ilerleme çizgisi ----
         Rectangle {
             id: music
             visible: Media.active
-            readonly property real len: root.vertical ? 26 : Math.min(260, musicRow.implicitWidth + 20)
-            width: root.vertical ? 26 : len
+            width: root.vertical ? 26 : musicRow.implicitWidth + 16
             height: 24
             radius: 12
-            clip: true
             color: mhov.hovered ? Tokens.color("surface.shellHover") : Tokens.color("surface.shellRaised")
             x: root.vertical ? (parent.width - width) / 2 : spaces.x + spaces.width + 12
             y: root.vertical ? spaces.y + spaces.height + 10 : (parent.height - height) / 2
+            Behavior on width { NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
 
-            // ilerleme: zemin boyunca dolan pastel şerit
-            Rectangle {
-                height: parent.height
-                width: parent.width * Media.progress
-                color: Tokens.color("accent.secondary")
-                opacity: 0.28
-                Behavior on width { NumberAnimation { duration: 1000 } }
-            }
             RowLayout {
                 id: musicRow
                 anchors.verticalCenter: parent.verticalCenter
-                x: root.vertical ? (parent.width - 16) / 2 : 10
-                spacing: 7
-                // çalarken oynayan üç çubuk
-                Row {
-                    spacing: 2
+                x: root.vertical ? (parent.width - 18) / 2 : 4
+                spacing: 8
+                // kapak (yoksa nota ikonu); çalarken hafifçe nefes alır
+                ClippingRectangle {
+                    id: cover
+                    Layout.preferredWidth: 18; Layout.preferredHeight: 18; radius: 9
                     Layout.alignment: Qt.AlignVCenter
-                    Repeater {
-                        model: 3
-                        Rectangle {
-                            id: eq
-                            required property int index
-                            width: 3; radius: 1.5
-                            height: 5
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Tokens.color("accent.primary")
-                            SequentialAnimation on height {
-                                running: Media.playing && root.visible
-                                loops: Animation.Infinite
-                                NumberAnimation { to: 13; duration: 380 + eq.index * 130; easing.type: Easing.InOutSine }
-                                NumberAnimation { to: 4; duration: 420 + eq.index * 90; easing.type: Easing.InOutSine }
-                            }
-                        }
+                    color: Tokens.color("surface.overlay")
+                    Image { anchors.fill: parent; source: Media.art; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(64, 64) }
+                    Icon { anchors.centerIn: parent; name: "music"; size: 13; visible: Media.art === "" }
+                    SequentialAnimation on scale {
+                        running: Media.playing && root.visible
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 1.1; duration: 900; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 1.0; duration: 900; easing.type: Easing.InOutSine }
                     }
                 }
                 Label {
                     visible: !root.vertical
-                    Layout.maximumWidth: 210
+                    Layout.maximumWidth: 200
                     text: Media.artist ? Media.title + " — " + Media.artist : Media.title
                     size: "xs"
-                    tier: "secondary"
+                    tier: Media.playing ? "primary" : "secondary"
+                }
+                Wave {
+                    visible: !root.vertical
+                    Layout.preferredWidth: 92; Layout.preferredHeight: 14
+                    Layout.alignment: Qt.AlignVCenter
+                    progress: Media.progress
+                    playing: Media.playing && root.visible
                 }
             }
             HoverHandler { id: mhov; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: if (Media.player) Media.player.togglePlaying() }
+            WheelHandler { onWheel: e => { if (!Media.player) return; if (e.angleDelta.y < 0) Media.player.next(); else Media.player.previous(); } }
         }
 
         // ---- saat (orta) ----
@@ -170,6 +165,34 @@ PanelWindow {
                 numeric: true; font.weight: Font.DemiBold
                 tier: "secondary"
             }
+        }
+
+        // ---- hava durumu: tıklayınca genel bakış ----
+        Rectangle {
+            id: wx
+            visible: Weather.ready
+            width: root.vertical ? 26 : wxRow.implicitWidth + 16
+            height: root.vertical ? wxCol.implicitHeight + 10 : 24
+            radius: 12
+            color: whov.hovered ? Tokens.color("surface.shellHover") : "transparent"
+            x: root.vertical ? (parent.width - width) / 2 : status.x - width - 4
+            y: root.vertical ? status.y - height - 4 : (parent.height - height) / 2
+            Row {
+                id: wxRow
+                visible: !root.vertical
+                anchors.centerIn: parent; spacing: 6
+                Icon { name: Weather.icon; size: 16; tone: Tokens.color("accent.warm"); anchors.verticalCenter: parent.verticalCenter }
+                Label { text: Weather.temp + "°"; size: "xs"; numeric: true; font.weight: Font.Medium; tier: "secondary"; anchors.verticalCenter: parent.verticalCenter }
+            }
+            Column {
+                id: wxCol
+                visible: root.vertical
+                anchors.centerIn: parent; spacing: 2
+                Icon { name: Weather.icon; size: 16; tone: Tokens.color("accent.warm"); anchors.horizontalCenter: parent.horizontalCenter }
+                Label { text: Weather.temp + "°"; size: "micro"; numeric: true; tier: "secondary"; anchors.horizontalCenter: parent.horizontalCenter }
+            }
+            HoverHandler { id: whov; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: Store.toggle("overview") }
         }
 
         // ---- durum (son): tıklayınca kontrol paneli ----
