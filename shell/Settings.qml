@@ -22,7 +22,7 @@ Overlay {
     readonly property var keys: [
         ["Super", "Spotlight"], ["Super + D", "Genel bakış"], ["Super + Enter", "Terminal"], ["Super + E", "Dosya yöneticisi"],
         ["Super + Q", "Pencereyi kapat"], ["Super + F", "Tam ekran"], ["Super + Space", "Yüzen / döşeme"],
-        ["Ctrl + Shift + Q", "Pencereyi zorla kapat"], ["Super + Shift + I", "Bölme yönü"], ["Super + J / K", "Sonraki / önceki pencere"], ["Super + 1–9", "Çalışma alanı"],
+        ["Super + Shift + Q", "Pencereyi zorla kapat"], ["Super + Shift + I", "Bölme yönü"], ["Super + J / K", "Sonraki / önceki pencere"], ["Super + 1–9", "Çalışma alanı"],
         ["Super + ← / →", "Önceki / sonraki alan"], ["Super + Tab, Alt + Tab", "Son kullanılan alan"], ["Super + tekerlek", "Alanlar arasında gezin"], ["Dört parmak yukarı", "Genel bakış"], ["Super + Shift + 1–9", "Pencereyi taşı ve git"],
         ["Super + Alt + 1–9", "Pencereyi sessizce taşı"], ["Super + ↑ / ↓", "Parlaklık"], ["Super + Shift + ↑ / ↓", "Ses"],
         ["Super + L", "Kilitle"], ["Super + N", "Kontrol paneli"], ["Super + A", "AI paneli (MY-DOT)"], ["Super + I", "Ayarlar"], ["Super + W", "Duvar kâğıdı seçici"],

@@ -18,7 +18,7 @@ hl.bind(key("Return"), hl.dsp.exec_cmd(terminal), { description = "Terminal" })
 hl.bind(key("E"), hl.dsp.exec_cmd(files), { description = "Dosya yöneticisi" })
 hl.bind(key("Q"), hl.dsp.window.close(), { description = "Pencereyi kapat" })
 -- Zorla kapat: yanıt vermeyen uygulamanın sürecini doğrudan sonlandırır (kaydedilmemiş iş gider).
-hl.bind("CTRL + SHIFT + Q", function()
+hl.bind(key("SHIFT + Q"), function()
     local w = hl.get_active_window()
     local pid = w and tonumber(w.pid)
     if pid and pid > 1 then hl.exec_cmd("kill -9 " .. pid) end
