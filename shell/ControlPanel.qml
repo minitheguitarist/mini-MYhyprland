@@ -300,7 +300,7 @@ Overlay {
                     Label { visible: Sys.gpuMode !== "?"; text: "·  " + Sys.gpuMode; tier: "tertiary"; size: "xs" }
                     Item { Layout.fillWidth: true }
                     Tile { implicitWidth: 44; implicitHeight: 36; icon: "settings"; onClicked: { Store.settingsSection = "gorunum"; Store.open = "settings"; } }
-                    Tile { implicitWidth: 44; implicitHeight: 36; icon: "lock"; onClicked: { Store.close(); Store.run("hyprlock"); } }
+                    Tile { implicitWidth: 44; implicitHeight: 36; icon: "lock"; onClicked: Store.lock() }
                     Tile { implicitWidth: 44; implicitHeight: 36; icon: "power"; onClicked: Store.open = "power" }
                 }
 

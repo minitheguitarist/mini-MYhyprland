@@ -12,7 +12,7 @@ Overlay {
     onShownChanged: { armed = ""; if (shown) first.forceActiveFocus(); }
 
     readonly property var items: [
-        { id: "lock", icon: "lock", title: "Kilitle", cmd: "hyprlock", confirm: false },
+        { id: "lock", icon: "lock", title: "Kilitle", cmd: '"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/bin/kilit.sh"', confirm: false },
         { id: "sleep", icon: "sleep", title: "Uyku", cmd: "systemctl suspend", confirm: false },
         { id: "logout", icon: "logout", title: "Oturumu kapat", cmd: "uwsm stop || hyprctl dispatch 'hl.dsp.exit()'", confirm: true },
         { id: "restart", icon: "restart", title: "Yeniden başlat", cmd: "systemctl reboot", confirm: true },

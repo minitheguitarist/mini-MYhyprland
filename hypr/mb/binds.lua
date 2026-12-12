@@ -88,7 +88,9 @@ end, { description = "Kare hızı göstergesi (FPS)" })
 -- Seçici, ekranı süren ekran kartında açılmalı; yoksa siyah görünür (bkz. hypr/bin/duvar-sec.sh).
 local picker = (debug.getinfo(1, "S").source:match("^@(.*)/mb/[^/]*$") or ".") .. "/bin/duvar-sec.sh"
 hl.bind(key("W"), hl.dsp.exec_cmd(picker), { description = "Duvar kâğıdı seçici (skwd-wall)" })
-hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"), { description = "Kilitle" })
+-- Kilit: kabuğun kilit ekranı, yedeği hyprlock (bkz. hypr/bin/kilit.sh).
+local locker = (debug.getinfo(1, "S").source:match("^@(.*)/mb/[^/]*$") or ".") .. "/bin/kilit.sh"
+hl.bind(key("L"), hl.dsp.exec_cmd(locker), { description = "Kilitle" })
 hl.bind(key("SHIFT + Space"), hl.dsp.exec_cmd("hyprctl switchxkblayout current next"), { description = "Klavye düzeni" })
 hl.bind(key("SHIFT + R"), hl.dsp.reload_config(), { description = "Yapılandırmayı yeniden yükle" })
 

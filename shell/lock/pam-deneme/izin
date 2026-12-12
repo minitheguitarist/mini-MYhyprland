@@ -1,0 +1,3 @@
+# Yalnız geliştirme (MB_LOCK_TEST=1): her girişi kabul eder. Gerçek kilitte kullanılmaz.
+auth     required pam_permit.so
+account  required pam_permit.so

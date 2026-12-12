@@ -20,6 +20,13 @@ Singleton {
         return hex.length === 9 ? "#" + hex.slice(7, 9) + hex.slice(1, 7) : hex;
     }
 
+    // Koyu setten renk (kilit ekranı için): etkin mod açık olsa da koyu paleti verir.
+    function dark(key) {
+        const hex = (data.dark || data.color)[key];
+        if (!hex) return "#FF00FF";
+        return hex.length === 9 ? "#" + hex.slice(7, 9) + hex.slice(1, 7) : hex;
+    }
+
     // Temel belirteç (sayı ya da metin).
     function base(key, fallback) {
         const v = data.base[key];

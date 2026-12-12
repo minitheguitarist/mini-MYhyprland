@@ -56,7 +56,7 @@ Scope {
     Connections {
         target: Hyprland
         function onRawEvent(e) {
-            if (e.name === "configreloaded") { settle.restart(); if (Store.gameMode) Store.hypr('require("mb.game").set(true)'); focusFix(); }
+            if (e.name === "configreloaded") { settle.restart(); applyLock(); if (Store.gameMode) Store.hypr('require("mb.game").set(true)'); focusFix(); }
             if (e.name === "monitoradded" || e.name === "monitorremoved") probe.running = true;
         }
     }
@@ -78,6 +78,15 @@ Scope {
             }
         }
     }
+    // ---------------- kilit ekranı ----------------
+    // Açılış halkasının içinden masaüstünün görünmesi için Hyprland kilit altında da çizmeye devam eder.
+    // Bedeli: kilit süreci çöküp yedeği devralana kadar (yarım saniyeden kısa) masaüstü görünebilir.
+    // Ayar kapalıyken kilit altında hiçbir şey çizilmez; açılış halkası siyah açılır.
+    readonly property bool lockReveal: Store.s.lockReveal
+    function applyLock() { Store.hypr('hl.config({ misc = { session_lock_xray = ' + lockReveal + ' } })'); }
+    onLockRevealChanged: applyLock()
+    Timer { interval: 600; running: true; onTriggered: root.applyLock() }   // açılışta bir kez
+
     // ---------------- skwd-wall ----------------
     // Canlı duvar kâğıdı oyun modunda ve (ayar açıksa) pilde dondurulur. Tam ekranda duraklatmayı skwd kendi yapar.
     readonly property bool wallFreeze: Store.gameMode || (Sys.onBattery && Store.s.mobileStillWallpaper)

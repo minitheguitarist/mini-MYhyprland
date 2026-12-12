@@ -1,0 +1,3 @@
+# Yalnız geliştirme (MB_LOCK_TEST=1): her girişi reddeder. Gerçek kilitte kullanılmaz.
+auth     required pam_deny.so
+account  required pam_deny.so

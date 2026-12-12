@@ -53,6 +53,11 @@ hl.config({
         disable_splash_rendering = true,
         background_color = t.color("surface.shell"),
         focus_on_activate = true,
+        -- Kilit ekranı (shell/kilit.qml, yedeği hyprlock):
+        allow_session_lock_restore = true, -- çöken kilidin yerine yedeği geçebilsin
+        session_lock_xray = true,          -- kilit açılırken halkanın içinden masaüstü görünsün
+        key_press_enables_dpms = true,     -- kilitliyken kapanan ekran bir tuşla uyansın
+        mouse_move_enables_dpms = true,
         font_family = font,
     },
     group = { groupbar = { font_family = font } },

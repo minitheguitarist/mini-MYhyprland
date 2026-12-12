@@ -15,7 +15,7 @@ Overlay {
     scrim: "#8C000000"
 
     readonly property var sections: [
-        ["gorunum", "contrast", "Görünüm"], ["duvar", "image", "Duvar kâğıdı"], ["ekran", "monitor", "Ekranlar"], ["profil", "laptop", "Profiller"],
+        ["gorunum", "contrast", "Görünüm"], ["duvar", "image", "Duvar kâğıdı"], ["ekran", "monitor", "Ekranlar"], ["kilit", "lock", "Kilit ekranı"], ["profil", "laptop", "Profiller"],
         ["oyun", "gamepad", "Oyun modu"], ["kisayol", "keyboard", "Kısayollar"]
     ]
     readonly property var active: Tokens.data.active || ({})
@@ -241,6 +241,17 @@ Overlay {
                             }
                         }
                         Note { text: "Seçimler ekranın markasına ve modeline göre saklanır; aynı monitörü yeniden taktığınızda kendiliğinden uygulanır. Kip değişince ekran bir an kararabilir." }
+                    }
+                    ColumnLayout {   // Kilit ekranı
+                        spacing: 16
+                        H { text: "Kilit ekranı" }
+                        Row2 { title: "Bildirimler"; desc: "Kilitliyken bildirimler görünsün mü? İçerik gizliyken yalnız uygulama adı ve saat görünür."
+                            Seg { options: [["show", "Göster"], ["hidden", "İçerik gizli"], ["none", "Yok"]]; value: Store.s.lockNotes; onPicked: v => Store.s.lockNotes = v } }
+                        Row2 { title: "Ekranı kapat"; desc: "Kilitledikten sonra ekran bu süre boşta kalınca kapanır; bir tuş uyandırır."
+                            Seg { options: [["5", "5 sn"], ["15", "15 sn"], ["60", "1 dk"], ["0", "Kapatma"]]; value: String(Store.s.lockOffSeconds); onPicked: v => Store.s.lockOffSeconds = parseInt(v) } }
+                        Row2 { title: "Açılışta masaüstünü göster"; desc: "Kilit açılırken halkanın içinden masaüstü görünür. Kapalıyken kilit altında hiçbir şey çizilmez (daha sıkı, açılış sade)."
+                            Toggle { checked: Store.s.lockReveal; onToggled: Store.s.lockReveal = !Store.s.lockReveal } }
+                        Note { text: "Super + L kilitler. Müzik çalıyorsa (önce Cider, yoksa telefon) kapağı ve denetimleriyle görünür. Kilit ekranı açılamazsa ya da takılırsa yedek kilit (hyprlock) devreye girer; parola yanlış girildikten sonra F9 ile de yedeğe geçilebilir." }
                     }
                     ColumnLayout {   // Profiller
                         spacing: 16

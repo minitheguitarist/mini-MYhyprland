@@ -17,7 +17,7 @@ Durum (2026-12-12): prototipteki bileşenlerin tamamı gerçek kabuğa (Quickshe
 | Ayarlar (görünüm, duvar kâğıdı, profiller, oyun, kısayollar) | `shell/Settings.qml` | Super + I |
 | Performans göstergesi | `shell/PerfOverlay.qml` | Super + Shift + G |
 | Duvar kâğıdı (dört sahne; hareketli / elle / güne göre) | `shell/Wallpaper.qml`, `WallpaperPaint.js` | Her zaman |
-| Kilit ekranı | `hypr/hyprlock.conf` | Super + L; 5 dakika boşta kalınca |
+| Kilit ekranı | `shell/kilit.qml`, `shell/lock/`, `hypr/bin/kilit.sh`; yedeği `hypr/hyprlock.conf` | Super + L; 5 dakika boşta kalınca (bkz. 11-kilit-ekrani.md) |
 | AI paneli (MY-DOT) | `hypr/mb/binds.lua`, `rules.lua` | Super + A |
 | Oyun modu | `hypr/mb/game.lua`, `shell/Logic.qml` | Super + G; oyun açılınca kendiliğinden |
 | Profiller (mobil, prizde, masa, çift ekran) | `hypr/mb/profile.lua`, `shell/Logic.qml` | Kendiliğinden; Super + Alt + D ayarı açar |

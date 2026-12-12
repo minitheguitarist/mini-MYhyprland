@@ -188,6 +188,7 @@ const resolved = {
   scene: chosen.scene,
   base,
   color: chosen.sets[active.mode][active.saturation],
+  dark: chosen.sets.dark[active.saturation],   // kilit ekranı modu ne olursa olsun koyudur
   wallpaper: chosen.wallpaper[active.saturation],
   palettes: order.map((id) => {
     const wp = palettes[id].wallpaper[active.saturation];

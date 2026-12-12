@@ -26,6 +26,9 @@ Singleton {
             property bool widgets: true
             property bool nightLight: false
             property bool weather: true
+            property string lockNotes: "show"       // kilit ekranında bildirimler: show | hidden (içerik gizli) | none
+            property int lockOffSeconds: 5          // kilitliyken ekranın kapanma süresi (sn); 0: kapanmaz
+            property bool lockReveal: true          // kilit açılırken halkanın içinden masaüstü görünsün
             property bool gameAuto: true
             property bool mobile60hz: true
             property bool mobileStillWallpaper: true
@@ -74,6 +77,8 @@ Singleton {
     function hypr(lua) { Quickshell.execDetached(["hyprctl", "eval", lua]); }
     function run(cmd) { Quickshell.execDetached(["sh", "-c", cmd]); }
     // skwd-wall seçicisi: ekranı süren ekran kartında açan sarmalayıcıyla (hypr/bin/duvar-sec.sh).
+    // Ekranı kilitle: kabuğun kilit ekranı ayrı bir süreçtir; başlatan betik yedeği (hyprlock) de yönetir.
+    function lock() { close(); run('"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/bin/kilit.sh"'); }
     function pickWallpaper() { close(); run('"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/bin/duvar-sec.sh"'); }
 
     // ---- palet / mod / doygunluk: belirteç üreticisini çalıştırır ----
