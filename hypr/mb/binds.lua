@@ -61,6 +61,13 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Oturum
+-- Hyprland'in kendi kare göstergesi (sol üstte FPS ve kare süresi). Ekranda bir şey değişmiyorsa
+-- Hyprland kare çizmez; sayı o zaman düşük görünür, bu takılma değildir.
+local fps_on = false
+hl.bind(key("CTRL + G"), function()
+    fps_on = not fps_on
+    hl.config({ debug = { overlay = fps_on } })
+end, { description = "Kare hızı göstergesi (FPS)" })
 hl.bind(key("W"), hl.dsp.exec_cmd("skwd-wall-v2"), { description = "Duvar kâğıdı seçici (skwd-wall)" })
 hl.bind(key("L"), hl.dsp.exec_cmd("hyprlock"), { description = "Kilitle" })
 hl.bind(key("SHIFT + Space"), hl.dsp.exec_cmd("hyprctl switchxkblayout current next"), { description = "Klavye düzeni" })

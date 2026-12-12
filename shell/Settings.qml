@@ -21,7 +21,7 @@ Overlay {
         ["Super + ← / →", "Önceki / sonraki alan"], ["Super + Shift + 1–9", "Pencereyi taşı ve git"],
         ["Super + Alt + 1–9", "Pencereyi sessizce taşı"], ["Super + ↑ / ↓", "Parlaklık"], ["Super + Shift + ↑ / ↓", "Ses"],
         ["Super + L", "Kilitle"], ["Super + N", "Kontrol paneli"], ["Super + A", "AI paneli (MY-DOT)"], ["Super + I", "Ayarlar"], ["Super + W", "Duvar kâğıdı seçici"],
-        ["Super + G", "Oyun modu"], ["Super + Shift + G", "Performans göstergesi"], ["Super + Shift + B", "Barı taşı"],
+        ["Super + G", "Oyun modu"], ["Super + Shift + G", "Performans göstergesi"], ["Super + Ctrl + G", "Kare hızı (FPS)"], ["Super + Shift + B", "Barı taşı"],
         ["Super + Shift + Space", "Klavye düzeni"], ["Super + Shift + E", "Güç menüsü"], ["Super + Alt + D", "Monitör profili"],
         ["Super + Shift + R", "Yapılandırmayı yenile"], ["Super + Ctrl + Shift + E", "Oturumu kapat (acil)"]
     ]
