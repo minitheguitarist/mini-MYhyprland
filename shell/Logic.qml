@@ -79,6 +79,17 @@ Scope {
         }
     }
 
+    // ---------------- duvar kâğıdı: güne göre ----------------
+    function autoPalette() {
+        if (Store.s.wallpaperMode !== "auto") return;
+        const h = new Date().getHours();
+        for (const p of (Tokens.data.palettes || [])) {
+            const inside = p.from < p.to ? (h >= p.from && h < p.to) : (h >= p.from || h < p.to);
+            if (inside) { if (Tokens.data.active.palette !== p.id) Store.setTheme("palette", p.id); return; }
+        }
+    }
+    Timer { interval: 300000; running: Store.s.wallpaperMode === "auto"; repeat: true; triggeredOnStart: true; onTriggered: root.autoPalette() }
+
     // ---------------- gece ışığı ----------------
     Process { id: sunset; command: ["hyprsunset", "-t", "4300"]; running: Store.s.nightLight }
 
