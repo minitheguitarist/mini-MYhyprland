@@ -88,7 +88,53 @@ Overlay {
                     }
                 }
 
-                Slide { Layout.fillWidth: true; icon: Sys.muted ? "volumeMute" : "volume"; value: Sys.muted ? 0 : Sys.volume; onMoved: v => Sys.setVolume(v) }
+                // ses: kaydırıcı + çıkış aygıtı seçimi
+                RowLayout {
+                    Layout.fillWidth: true; spacing: 8
+                    Slide { Layout.fillWidth: true; icon: Sys.muted ? "volumeMute" : "volume"; value: Sys.muted ? 0 : Sys.volume; onMoved: v => Sys.setVolume(v) }
+                    Tile { id: sinkBtn; property bool open: false
+                           implicitWidth: 40; implicitHeight: 40; icon: open ? "chevronDown" : "chevronRight"; active: open; onClicked: open = !open }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    visible: sinkBtn.open
+                    implicitHeight: sinkCol.implicitHeight + 12
+                    radius: Tokens.base("radius.card", 16)
+                    color: Tokens.color("surface.shellRaised")
+                    ColumnLayout {
+                        id: sinkCol
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+                        spacing: 2
+                        Label { text: "Ses çıkışı"; size: "micro"; caps: true; tier: "tertiary"; Layout.leftMargin: 10; Layout.topMargin: 4 }
+                        Repeater {
+                            model: Sys.sinks
+                            Rectangle {
+                                id: sk
+                                required property var modelData
+                                readonly property bool on: Sys.sink !== null && modelData.id === Sys.sink.id
+                                Layout.fillWidth: true; implicitHeight: 34; radius: 10
+                                color: skh.hovered ? Tokens.color("surface.shellHover") : "transparent"
+                                RowLayout {
+                                    anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10; spacing: 8
+                                    Icon { name: "volume"; size: 16; tone: Tokens.color("accent.secondary") }
+                                    Label { Layout.fillWidth: true; text: Sys.sinkLabel(sk.modelData); font.weight: sk.on ? Font.DemiBold : Font.Normal
+                                            tier: sk.on ? "primary" : "secondary" }
+                                    Icon { name: "check"; size: 16; visible: sk.on; line: Tokens.color("accent.primary") }
+                                }
+                                HoverHandler { id: skh; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: Sys.setSink(sk.modelData) }
+                            }
+                        }
+                    }
+                }
+                // parlaklık: birden çok ekran varsa hangisi olduğu seçilir
+                Seg {
+                    Layout.fillWidth: true
+                    visible: Sys.displays.length > 1
+                    options: Sys.displays.map(d => [d.name, d.label])
+                    value: Sys.target ? Sys.target.name : ""
+                    onPicked: v => Sys.brightTarget = v
+                }
                 Slide { Layout.fillWidth: true; icon: "sun"; value: Sys.brightness; onMoved: v => Sys.setBrightness(v) }
 
                 RowLayout {

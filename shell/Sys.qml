@@ -26,13 +26,40 @@ Singleton {
     readonly property bool onBattery: UPower.onBattery
     readonly property bool charging: battery && battery.state === UPowerDeviceState.Charging
 
-    // ---- parlaklık (brightnessctl) ----
-    property real brightness: 1
-    function setBrightness(v) {
-        brightness = Math.max(0.02, Math.min(1, v));
-        Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(brightness * 100) + "%"]);
+    // ---- ses çıkışları ----
+    readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream)
+    function sinkLabel(n) { return n ? (n.description || n.nickname || n.name || "Ses çıkışı") : ""; }
+    function setSink(n) { Pipewire.preferredDefaultAudioSink = n; }
+
+    // ---- parlaklık ----
+    // Dahili ekran: brightnessctl. Harici ekran: DDC/CI (ddcutil); ekran ya da izin desteklemiyorsa listede görünmez.
+    // displays: [{ name, label, bus }]  — bus < 0 ise dahili.
+    property var ddc: ({})            // bağlayıcı adı → i2c veri yolu numarası
+    readonly property var displays: {
+        const out = [];
+        for (const m of Hyprland.monitors.values) {
+            if (m.name.startsWith("eDP")) out.unshift({ name: m.name, label: "Dahili", bus: -1 });
+            else if (ddc[m.name] !== undefined) out.push({ name: m.name, label: m.model || m.name, bus: ddc[m.name] });
+        }
+        return out;
     }
-    function refreshBrightness() { brightProc.running = true; }
+    property string brightTarget: ""
+    readonly property var target: {
+        for (const d of displays) if (d.name === brightTarget) return d;
+        return displays.length ? displays[0] : null;
+    }
+    property var levels: ({})         // ekran adı → 0..1
+    readonly property real brightness: target && levels[target.name] !== undefined ? levels[target.name] : 1
+    function level(name, v) { const l = Object.assign({}, levels); l[name] = v; levels = l; }
+    function setBrightness(v) {
+        if (!target) return;
+        v = Math.max(0.02, Math.min(1, v));
+        level(target.name, v);
+        if (target.bus < 0) Quickshell.execDetached(["brightnessctl", "-q", "set", Math.round(v * 100) + "%"]);
+        else ddcWrite.restart();   // DDC yavaştır: son değeri kısa bir beklemeyle gönder
+    }
+    function refreshBrightness() { brightProc.running = true; ddcDetect.running = true; }
+    onTargetChanged: if (target && target.bus >= 0 && levels[target.name] === undefined) ddcRead.running = true
     Process {
         id: brightProc
         command: ["brightnessctl", "-m", "info"]
@@ -40,9 +67,46 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const m = text.match(/,(\d+)%/);
-                if (m) root.brightness = parseInt(m[1]) / 100;
+                if (!m) return;
+                for (const mon of Hyprland.monitors.values) if (mon.name.startsWith("eDP")) root.level(mon.name, parseInt(m[1]) / 100);
             }
         }
+    }
+    // Harici ekranları bul: "I2C bus: /dev/i2c-N" ve "DRM connector: cardX-HDMI-A-1" çiftleri.
+    Process {
+        id: ddcDetect
+        command: ["sh", "-c", "command -v ddcutil >/dev/null && ddcutil detect --brief 2>/dev/null"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const map = {};
+                let bus = -1;
+                for (const line of text.split("\n")) {
+                    const b = line.match(/I2C bus:\s*\/dev\/i2c-(\d+)/);
+                    if (b) { bus = parseInt(b[1]); continue; }
+                    const c = line.match(/DRM connector:\s*card\d+-(\S+)/);
+                    if (c && bus >= 0 && !c[1].startsWith("eDP")) map[c[1]] = bus;
+                }
+                root.ddc = map;
+            }
+        }
+    }
+    Connections { target: Hyprland.monitors; function onValuesChanged() { ddcDetect.running = true; } }
+    Process {
+        id: ddcRead
+        command: ["ddcutil", "--bus", String(root.target ? root.target.bus : 0), "getvcp", "10", "--brief"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = text.match(/VCP 10 C (\d+) (\d+)/);
+                if (m && root.target && root.target.bus >= 0) root.level(root.target.name, parseInt(m[1]) / Math.max(1, parseInt(m[2])));
+            }
+        }
+    }
+    Timer {
+        id: ddcWrite
+        interval: 180
+        onTriggered: if (root.target && root.target.bus >= 0)
+            Quickshell.execDetached(["ddcutil", "--bus", String(root.target.bus), "setvcp", "10", String(Math.round(root.brightness * 100)), "--noverify"])
     }
 
     // ---- klavye düzeni ----
@@ -144,5 +208,5 @@ Singleton {
         running: true
         stdout: StdioCollector { onStreamFinished: if (text.trim()) root.powerProfile = text.trim() }
     }
-    function refresh() { profProc.running = true; brightProc.running = true; }
+    function refresh() { profProc.running = true; refreshBrightness(); }
 }
