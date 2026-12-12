@@ -325,7 +325,7 @@ Item {
                 width: parent.width; height: 40
                 progress: Media.progress
                 playing: Media.playing && view.hasMedia && !ctl.asleep && !view.gone
-                tint: view.accent; track: "#FFFFFF"
+                tint: view.accent; tint2: Tokens.dark("accent.secondary"); track: "#FFFFFF"
                 wavelength: 30; maxAmplitude: 5.2; stroke: 3.6; thumb: 7; speed: 0.13
                 MouseArea { anchors.fill: parent; cursorShape: Media.canSeek ? Qt.PointingHandCursor : Qt.ArrowCursor
                             onClicked: e => { ctl.poke(); Media.seek((e.x - 9) / (width - 18)); } }
