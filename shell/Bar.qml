@@ -266,8 +266,8 @@ PanelWindow {
             height: root.vertical ? statusGrid.implicitHeight + 16 : 24
             radius: 12
             color: shov.hovered || Store.open === "panel" ? Tokens.color("surface.shellHover") : "transparent"
-            x: root.vertical ? (parent.width - width) / 2 : parent.width - width - 6
-            y: root.vertical ? parent.height - height - 6 : (parent.height - height) / 2
+            x: root.vertical ? (parent.width - width) / 2 : parent.width - width - 36
+            y: root.vertical ? parent.height - height - 36 : (parent.height - height) / 2
 
             GridLayout {
                 id: statusGrid
@@ -312,6 +312,18 @@ PanelWindow {
             HoverHandler { id: shov; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: Store.toggle("panel") }
             WheelHandler { onWheel: e => Sys.setVolume(Sys.volume + (e.angleDelta.y > 0 ? 0.05 : -0.05)) }
+        }
+
+        // ---- güç menüsü (en uçta) ----
+        Rectangle {
+            id: pwr
+            width: 24; height: 24; radius: 12
+            color: phov.hovered || Store.open === "power" ? Tokens.color("surface.shellHover") : "transparent"
+            x: root.vertical ? (parent.width - width) / 2 : parent.width - width - 6
+            y: root.vertical ? parent.height - height - 6 : (parent.height - height) / 2
+            Icon { anchors.centerIn: parent; name: "power"; size: 16; tone: Tokens.color("accent.warm") }
+            HoverHandler { id: phov; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: Store.toggle("power") }
         }
     }
 
