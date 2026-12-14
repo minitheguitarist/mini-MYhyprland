@@ -44,11 +44,6 @@ PanelWindow {
                 Component.onCompleted: enter.start()
                 NumberAnimation { id: enter; target: slide; property: "x"; to: 0; duration: 520; easing.type: Easing.OutBack; easing.overshoot: 1.4 }
 
-                Timer {
-                    interval: card.modelData.expireTimeout > 0 ? card.modelData.expireTimeout : Tokens.base("motion.duration.notification", 5500)
-                    running: !hov.hovered
-                    onTriggered: Notifs.drop(card.modelData)
-                }
                 RowLayout {
                     id: body
                     anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12; leftMargin: 14; rightMargin: 14 }
@@ -96,7 +91,8 @@ PanelWindow {
                         }
                     }
                 }
-                HoverHandler { id: hov }
+                HoverHandler { id: hov; onHoveredChanged: Notifs.hovering = hovered }
+                Component.onDestruction: if (hov.hovered) Notifs.hovering = false
                 TapHandler { onTapped: Notifs.drop(card.modelData) }
             }
         }
