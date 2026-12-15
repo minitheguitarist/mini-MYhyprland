@@ -261,10 +261,12 @@ Overlay {
                                 model: [["mobil", "laptop", "Mobil", "Pilde, dahili ekran"], ["prizde", "plug", "Prizde", "Prizde, dahili ekran"],
                                         ["masa", "monitor", "Masa", "Yalnız harici ekran"], ["cift", "dual", "Çift ekran", "Dahili + harici"]]
                                 Tile { required property var modelData; Layout.fillWidth: true; implicitHeight: 62
-                                       icon: modelData[1]; title: modelData[2]; subtitle: modelData[3]; active: Store.profile === modelData[0] }
+                                       icon: modelData[1]; title: modelData[2]; subtitle: modelData[3]; active: Store.profile === modelData[0]
+                                       // Masa: yalnız harici ekran; Çift ekran: ikisi de; Mobil/Prizde: otomatik (harici ekran yoksa dahili ekran zaten tek ekrandır).
+                                       onClicked: Store.s.displayOverride = modelData[0] === "masa" ? "harici" : modelData[0] === "cift" ? "cift" : "auto" }
                             }
                         }
-                        Note { text: "Profil kendiliğinden seçilir: bağlı ekranlara ve güç kaynağına göre. GPU modu: " + Sys.gpuMode + " (masaüstü yalnız gösterir; geçiş masaüstünün dışında yapılır)." }
+                        Note { text: "Profil kendiliğinden seçilir: bağlı ekranlara ve güç kaynağına göre; bir karta tıklayarak da seçebilirsiniz (Masa: dahili ekran kapanır, yalnız harici kalır). GPU modu: " + Sys.gpuMode + " (masaüstü yalnız gösterir; geçiş masaüstünün dışında yapılır)." }
                         Row2 { title: "Ekranlar"; desc: "Otomatik: kapak kapalıyken ve harici ekran bağlıyken dahili ekran kapanır."
                             Seg { options: [["auto", "Otomatik"], ["cift", "İkisi de"], ["harici", "Yalnız harici"]]; value: Store.s.displayOverride; onPicked: v => Store.s.displayOverride = v } }
                         Sub { text: "Mobil profil" }
